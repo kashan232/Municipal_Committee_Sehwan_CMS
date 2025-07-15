@@ -30,7 +30,7 @@
 											@foreach($complaints as $c)
 											<tr>
 												<td>{{ $c->id }}</td>
-												<td>{{ $c->Agent_id }}</td>
+												<td>{{ $c->agent->name ?? 'N/A' }}</td>
 												<td>{{ $c->name }}</td>
 												<td>{{ $c->cnic }}</td>
 												<td>{{ $c->district }}</td>

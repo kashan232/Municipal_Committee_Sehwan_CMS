@@ -69,7 +69,7 @@
                                     <tbody>
                                         @foreach($bhcComplaints as $c)
                                         <tr>
-                                            <td>{{ $c->Agent_id }}</td>
+                                            <td>{{ $c->agent->name ?? 'N/A' }}</td>
                                             <td>{{ $c->cnic }}</td>
                                             <td>{{ $c->note	 }}</td>
                                             <td>{{ $c->name }}</td>

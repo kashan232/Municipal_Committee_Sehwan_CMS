@@ -62,7 +62,7 @@
                                 <table class="table table-bordered mb-4">
                                     <thead>
                                         <tr>
-                                            <th>#</th>
+                                            <th>Agent</th>
                                             <th>Date</th>
                                             <th>Name</th>
                                             <th>CNIC</th>
@@ -74,7 +74,7 @@
                                     <tbody>
                                         @foreach($bhcComplaints as $index => $c)
                                         <tr>
-                                            <td>{{ $index + 1 }}</td>
+                                            <td>{{ $c->agent->name ?? 'N/A' }}</td>
                                             <td>{{ \Carbon\Carbon::parse($c->created_at)->format('d M Y') }}</td>
                                             <td>{{ $c->name }}</td>
                                             <td>{{ $c->cnic }}</td>

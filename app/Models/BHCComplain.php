@@ -13,4 +13,8 @@ class BHCComplain extends Model
 
     protected $guarded = [];
 
+    public function agent()
+    {
+        return $this->belongsTo(User::class, 'Agent_id');
+    }
 }

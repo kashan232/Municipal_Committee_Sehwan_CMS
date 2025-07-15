@@ -13,7 +13,7 @@
             <li>
                 <a class="ai-icon" href="{{ route('agents') }}" aria-expanded="false">
                     <i class="la la-building"></i>
-                    <span class="nav-text">Agents</span>
+                    <span class="nav-text">Users</span>
                 </a>
             </li>
 

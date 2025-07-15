@@ -92,7 +92,12 @@ class ComplaintController extends Controller
 
     public function bhcByAgent($agent_id)
     {
-        $complaints = BhcComplain::where('Agent_id', $agent_id)->whereNull('deleted_at')->latest()->get();
+        $complaints = BhcComplain::with('agent')
+            ->where('Agent_id', $agent_id)
+            ->whereNull('deleted_at')
+            ->latest()
+            ->get();
+
         return view('agent.bhcByAgent', compact('complaints'));
     }
 
@@ -271,13 +276,14 @@ class ComplaintController extends Controller
         $extensionComplaints = collect();
 
         $user = Auth::user();
-        if ($request->has('bhc_complaint')) {
-            $query = BhcComplain::whereBetween('created_at', [$startDate, $endDate]);
 
+        if ($request->has('bhc_complaint')) {
+            $query = BhcComplain::with('agent')  // ✅ Eager load agent
+                ->whereBetween('created_at', [$startDate, $endDate]);
+           
             if ($user->usertype === 'Agent') {
                 $query->where('Agent_id', $user->id);
             }
-
             $bhcComplaints = $query->get();
         }
 
@@ -295,6 +301,7 @@ class ComplaintController extends Controller
     }
 
 
+
     public function search_complaints_by_filters(Request $request)
     {
         $districts = $request->input('districts', []);
@@ -307,7 +314,7 @@ class ComplaintController extends Controller
         $allTehsils = in_array('All', $tehsils);
 
         if ($request->has('bhc_complaint')) {
-            $query = BhcComplain::query();
+            $query = BhcComplain::with('agent');
 
             if (!$allDistricts) {
                 $query->whereIn('district', $districts);

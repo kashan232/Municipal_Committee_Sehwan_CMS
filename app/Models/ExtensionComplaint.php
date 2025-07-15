@@ -12,4 +12,5 @@ class ExtensionComplaint extends Model
     use SoftDeletes;
 
     protected $guarded = [];
+   
 }
