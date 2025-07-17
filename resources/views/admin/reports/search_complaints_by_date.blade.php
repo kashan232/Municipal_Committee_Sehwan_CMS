@@ -30,13 +30,17 @@
     .dataTables_paginate {
         display: none;
     }
+
     table thead th {
-        font-size: 13px!important; /* Headings ko bara karne ke liye */
+        font-size: 13px !important;
+        /* Headings ko bara karne ke liye */
         font-weight: !important;
     }
 
     table tbody td {
-        font-size: 12px!important;; /* Body ko chhota karne ke liye */
+        font-size: 12px !important;
+        ;
+        /* Body ko chhota karne ke liye */
     }
 </style>
 <div id="main-wrapper">
@@ -63,7 +67,14 @@
                                             <th>Name</th>
                                             <th>District</th>
                                             <th>Tappa</th>
-                                            <th>Submitted </th>
+                                            <th>Verify Status</th>
+                                            <th>Reject Reason</th>
+                                            <th>FA</th>
+                                            <th>AO</th>
+                                            <th>LRD</th>
+                                            <th>Status</th> <!-- New -->
+                                            <th>Note</th> <!-- New -->
+                                            <th>Date</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -75,6 +86,44 @@
                                             <td>{{ $c->name }}</td>
                                             <td>{{ $c->district }}</td>
                                             <td>{{ $c->tappa }}</td>
+                                            <td>
+                                                @php $status = $c->verify_status; @endphp
+                                                @if(Str::startsWith($status, 'verified'))
+                                                <span class="badge bg-success text-white">{{ $status }}</span>
+                                                @elseif(Str::startsWith($status, 'rejected'))
+                                                <span class="badge bg-danger text-white">{{ $status }}</span>
+                                                @else
+                                                <span class="badge bg-secondary text-white">{{ $status ?? 'N/A' }}</span>
+                                                @endif
+                                            </td>
+                                            <td>{{ $c->reject_reason ?? '-' }}</td>
+                                            <td>{{ $c->field_officer }}</td>
+                                            <td>{{ $c->agri_officer }}</td>
+                                            <td>{{ $c->lro }}</td>
+
+                                            <!-- Complaint Status Column -->
+                                            <td>
+                                                @php
+                                                $status = $c->complain_status;
+                                                @endphp
+
+                                                @if($status == 'resolved')
+                                                <span class="badge bg-success text-white">Resolved</span>
+                                                @elseif($status == 'unresolved')
+                                                <span class="badge bg-danger text-white">Unresolved</span>
+                                                @elseif($status == 'pending')
+                                                <span class="badge bg-secondary text-white">Pending</span>
+                                                @else
+                                                <span class="badge bg-light text-dark">-</span>
+                                                @endif
+                                            </td>
+
+                                            <!-- Complaint Note Column -->
+                                            <td>
+                                                <span>
+                                                    {{ $c->complain_note ?? '' }}
+                                                </span>
+                                            </td>
                                             <td>{{ \Carbon\Carbon::parse($c->created_at)->format('d M Y') }}</td>
                                         </tr>
                                         @endforeach
@@ -96,6 +145,8 @@
                                             <th>Type</th>
                                             <th>Description</th>
                                             <th>Comments</th>
+                                            <th>Status</th> <!-- New -->
+												<th>Note</th> 
                                             <th>Submitted </th>
                                         </tr>
                                     </thead>
@@ -111,6 +162,28 @@
                                             <td>{{ $e->complaint_type }}</td>
                                             <td>{{ $e->description }}</td>
                                             <td>{{ $e->comments }}</td>
+                                            <td>
+													@php
+													$status = $e->complain_status;
+													@endphp
+
+													@if($status == 'resolved')
+													<span class="badge bg-success text-white">Resolved</span>
+													@elseif($status == 'unresolved')
+													<span class="badge bg-danger text-white">Unresolved</span>
+													@elseif($status == 'pending')
+													<span class="badge bg-secondary text-white">Pending</span>
+													@else
+													<span class="badge bg-light text-dark">-</span>
+													@endif
+												</td>
+
+												<!-- Complaint Note Column -->
+												<td>
+													<span>
+														{{ $e->complain_note ?? '' }}
+													</span>
+												</td>
                                             <td>{{ \Carbon\Carbon::parse($e->created_at)->format('d M Y') }}</td>
                                         </tr>
                                         @endforeach

@@ -134,11 +134,6 @@
                     let hiddenInputsHTML = '';
 
                     data.farmers.forEach((farmer, index) => {
-                        hiddenInputsHTML += `
-                            <input type="hidden" name="farmers[${index}][name]" value="${farmer.name || ''}">
-                            <input type="hidden" name="farmers[${index}][district]" value="${farmer.district || ''}">
-                            <input type="hidden" name="farmers[${index}][tappa]" value="${farmer.tappa || ''}">
-                        `;
 
                         let fieldOfficer = "",
                             agriOfficer = "",
@@ -153,6 +148,11 @@
                         }
 
                         hiddenInputsHTML += `
+                            <input type="hidden" name="farmers[${index}][name]" value="${farmer.name || ''}">
+                            <input type="hidden" name="farmers[${index}][district]" value="${farmer.district || ''}">
+                            <input type="hidden" name="farmers[${index}][tappa]" value="${farmer.tappa || ''}">
+                            <input type="hidden" name="farmers[${index}][verify_status]" value="${farmer.verification_status}">
+                            <input type="hidden" name="farmers[${index}][reject_reason]" value="${farmer.declined_reason}">
                             <input type="hidden" name="farmers[${index}][field_officer]" value="${fieldOfficer}">
                             <input type="hidden" name="farmers[${index}][agri_officer]" value="${agriOfficer}">
                             <input type="hidden" name="farmers[${index}][lro]" value="${lro}">

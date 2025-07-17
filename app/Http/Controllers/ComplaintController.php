@@ -83,6 +83,30 @@ class ComplaintController extends Controller
                     'bhcByDistrict' => $bhcByDistrict,
                     'extByDistrict' => $extByDistrict
                 ]);
+            } else if ($usertype == 'DD') {
+
+                $Agent_id = Auth::id();
+
+                // Total counts
+                $bhcCount = BHCComplain::where('Agent_id', $Agent_id)->count();
+                $extensionCount = ExtensionComplaint::where('Agent_id', $Agent_id)->count();
+
+                // District-wise counts
+                $bhcByDistrict = BhcComplain::where('Agent_id', $Agent_id)
+                    ->select('district', DB::raw('count(*) as total'))
+                    ->groupBy('district')
+                    ->get();
+
+                $extByDistrict = ExtensionComplaint::where('Agent_id', $Agent_id)
+                    ->select('district', DB::raw('count(*) as total'))
+                    ->groupBy('district')
+                    ->get();
+                return view('dd.dd_dashboard', compact(
+                    'bhcCount',
+                    'extensionCount',
+                    'bhcByDistrict',
+                    'extByDistrict'
+                ));
             } else {
                 return redirect()->back();
             }
@@ -277,21 +301,28 @@ class ComplaintController extends Controller
 
         $user = Auth::user();
 
+        // BHC Complaint Search
         if ($request->has('bhc_complaint')) {
-            $query = BhcComplain::with('agent')  // ✅ Eager load agent
+            $query = BhcComplain::with('agent')
                 ->whereBetween('created_at', [$startDate, $endDate]);
-           
+
             if ($user->usertype === 'Agent') {
                 $query->where('Agent_id', $user->id);
+            } elseif ($user->usertype === 'DD') {
+                $query->where('district', $user->district);
             }
+
             $bhcComplaints = $query->get();
         }
 
+        // Extension Complaint Search
         if ($request->has('extension_complaint')) {
             $query = ExtensionComplaint::whereBetween('created_at', [$startDate, $endDate]);
 
             if ($user->usertype === 'Agent') {
                 $query->where('Agent_id', $user->id);
+            } elseif ($user->usertype === 'DD') {
+                $query->where('district', $user->district);
             }
 
             $extensionComplaints = $query->get();
@@ -299,6 +330,7 @@ class ComplaintController extends Controller
 
         return view('admin.reports.search_complaints_by_date', compact('bhcComplaints', 'extensionComplaints'));
     }
+
 
 
 

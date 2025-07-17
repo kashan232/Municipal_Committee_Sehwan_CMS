@@ -72,11 +72,27 @@ class ICTComplainFormController extends Controller
                 ->whereNull('deleted_at')
                 ->latest()
                 ->get();
+        } elseif ($user->usertype === 'DD') {
+            // Deputy Director sees complaints for their assigned district
+            $complaints = ExtensionComplaint::where('district', $user->district)
+                ->whereNull('deleted_at')
+                ->latest()
+                ->get();
         } else {
             // Any other user type not allowed
             abort(403, 'Unauthorized access');
         }
 
         return view('agent.extension_complaints', compact('complaints'));
+    }
+
+    public function updateStatus(Request $request, $id)
+    {
+        $complaint = ExtensionComplaint::findOrFail($id);
+        $complaint->complain_status = $request->complain_status;
+        $complaint->complain_note = $request->complain_note;
+        $complaint->save();
+
+        return redirect()->back()->with('success', 'Complaint status updated successfully.');
     }
 }

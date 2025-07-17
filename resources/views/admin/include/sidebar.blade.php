@@ -105,5 +105,50 @@
         </ul>
         @endif
 
+        @if(Auth::check() && Auth::user()->usertype == 'DD')
+        <ul class="metismenu" id="menu">
+            <li class="nav-label first">Main Menu</li>
+            <li>
+                <a class="ai-icon" href="{{ route('home') }}" aria-expanded="false">
+                    <i class="la la-home"></i>
+                    <span class="nav-text">Dashboard</span>
+                </a>
+            </li>
+
+            <li>
+                <a class="has-arrow" href="javascript:void()" aria-expanded="false">
+                    <i class="la la-user"></i>
+                    <span class="nav-text">BHC Complains</span>
+                </a>
+                <ul aria-expanded="false">
+                    <li><a href="{{ route('bhc-complaints') }}">Complains</a></li>
+                </ul>
+            </li>
+
+             <li>
+                <a class="has-arrow" href="javascript:void()" aria-expanded="false">
+                    <i class="la la-user"></i>
+                    <span class="nav-text">Extension Complains</span>
+                </a>
+                <ul aria-expanded="false">
+                    <li><a href="{{ route('extension-complaints') }}">Complains</a></li>
+
+                </ul>
+            </li>
+            <li>
+                <a class="has-arrow" href="javascript:void()" aria-expanded="false">
+                    <i class="la la-signal"></i>
+                    <span class="nav-text">Reports</span>
+                </a>
+                <ul aria-expanded="false">
+                    <li><a href="{{ route('Reporting-by-date') }}">Reporting By Date</a></li>
+                    <!-- <li><a href="{{ route('Reporting-by-districts') }}">Reporting By Districts</a></li> -->
+                    <!-- <li><a href="{{ route('Reporting-by-search') }}">Reporting By CNIC</a></li> -->
+                    <!-- <li><a href="{{ route('Reporting-by-type') }}">Reporting By Complaint Type</a></li> -->
+                </ul>
+            </li>
+        </ul>
+        @endif
+
     </div>
 </div>

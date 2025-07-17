@@ -26,14 +26,20 @@ class BHCComplainFormController extends Controller
 
             foreach ($request->farmers as $farmerData) {
                 BHCComplain::create([
-                    'Agent_id'     => $Agent_id,
-                    'cnic'     => $request->cnic,
-                    'note'     => $request->note,
-                    'name'     => $farmerData['name'] ?? null,
-                    'district' => $farmerData['district'] ?? null,
-                    'tappa'    => $farmerData['tappa'] ?? null,
+                    'Agent_id'       => $Agent_id,
+                    'cnic'           => $request->cnic,
+                    'note'           => $request->note,
+                    'name'           => $farmerData['name'] ?? null,
+                    'district'       => $farmerData['district'] ?? null,
+                    'tappa'          => $farmerData['tappa'] ?? null,
+                    'verify_status'  => $farmerData['verify_status'] ?? null,
+                    'reject_reason'  => $farmerData['reject_reason'] ?? null,
+                    'field_officer'  => $farmerData['field_officer'] ?? null,
+                    'agri_officer'   => $farmerData['agri_officer'] ?? null,
+                    'lro'            => $farmerData['lro'] ?? null,
                 ]);
             }
+
 
             return back()->with('success', 'All complaints saved successfully!');
         } else {
@@ -49,7 +55,6 @@ class BHCComplainFormController extends Controller
         }
 
         $user = Auth::user();
-
         if ($user->usertype === 'admin') {
             // Admin sees all complaints
             $complaints = BhcComplain::whereNull('deleted_at')->latest()->get();
@@ -59,11 +64,32 @@ class BHCComplainFormController extends Controller
                 ->whereNull('deleted_at')
                 ->latest()
                 ->get();
+        } elseif ($user->usertype === 'DD') {
+            // Deputy Director sees complaints of their assigned district only
+            $complaints = BhcComplain::where('district', $user->district)
+                ->whereNull('deleted_at')
+                ->latest()
+                ->get();
         } else {
             // Any other user type not allowed
             abort(403, 'Unauthorized access');
         }
 
         return view('agent.bhc_complaints', compact('complaints'));
+    }
+
+    public function takeAction(Request $request, $id)
+    {
+        $request->validate([
+            'complain_status' => 'required',
+            'complain_note' => 'required',
+        ]);
+
+        $complaint = BhcComplain::findOrFail($id);
+        $complaint->complain_status = $request->complain_status;
+        $complaint->complain_note = $request->complain_note;
+        $complaint->save();
+
+        return redirect()->back()->with('success', 'Complaint updated successfully.');
     }
 }
