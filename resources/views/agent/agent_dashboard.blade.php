@@ -68,7 +68,7 @@
             <div class="row">
                 <!-- Card 1 -->
                 <div class="col-md-6 mb-4">
-                    <a href="{{ route('bhc-complaints') }}">
+                    <a href="{{ route('bhc-complaints') }}" style="text-decoration: none!important;" class="text-dark">
                         <div class="dashboard-card">
                             <div class="dashboard-icon bg-success-custom">
                                 <i class="fas fa-file-alt"></i>

@@ -84,23 +84,24 @@ class ComplaintController extends Controller
                     'extByDistrict' => $extByDistrict
                 ]);
             } else if ($usertype == 'DD') {
+                $authUser = Auth::user();
+                $userDistrict = $authUser->district; // e.g., jacobabad
 
-                $Agent_id = Auth::id();
+                // Total counts (for that district)
+                $bhcCount = BHCComplain::where('district', $userDistrict)->count();
+                $extensionCount = ExtensionComplaint::where('district', $userDistrict)->count();
 
-                // Total counts
-                $bhcCount = BHCComplain::where('Agent_id', $Agent_id)->count();
-                $extensionCount = ExtensionComplaint::where('Agent_id', $Agent_id)->count();
-
-                // District-wise counts
-                $bhcByDistrict = BhcComplain::where('Agent_id', $Agent_id)
+                // District-wise counts (only for their assigned district)
+                $bhcByDistrict = BhcComplain::where('district', $userDistrict)
                     ->select('district', DB::raw('count(*) as total'))
                     ->groupBy('district')
                     ->get();
 
-                $extByDistrict = ExtensionComplaint::where('Agent_id', $Agent_id)
+                $extByDistrict = ExtensionComplaint::where('district', $userDistrict)
                     ->select('district', DB::raw('count(*) as total'))
                     ->groupBy('district')
                     ->get();
+
                 return view('dd.dd_dashboard', compact(
                     'bhcCount',
                     'extensionCount',

@@ -10,11 +10,21 @@
 				<div class="row">
 					<div class="col-12">
 						<div class="card">
-							<div class="card-header">
-								<h4 class="card-title">BHC Complains </h4>
+							<div class="card-header" style="padding: 16px 10px; justify-content: center;">
+								<h4 class="card-title font-weight-bold">BHC Complains </h4>
 							</div>
 							<div class="card-body">
 								<div class="table-responsive">
+									<div class="mb-4 mt-3">
+										<label for="statusFilter" class="form-label font-weight-bold">Filter by Status:</label>
+										<select id="statusFilter" class="form-select" onchange="filterByStatus()">
+											<option value="">All</option>
+											<option value="pending">Pending</option>
+											<option value="resolved">Resolved</option>
+											<option value="unresolved">Unresolved</option>
+										</select>
+									</div>
+
 									<table id="example3" class="display table table-striped">
 										<thead>
 											<tr>
@@ -38,7 +48,7 @@
 										</thead>
 										<tbody>
 											@forelse($complaints as $complaint)
-											<tr>
+											<tr data-status="{{ strtolower($complaint->complain_status) }}">
 												<td>{{ $complaint->id }}</td>
 												<td>{{ $complaint->agent->name ?? 'N/A' }}</td>
 												<td>{{ $complaint->cnic }}</td>
@@ -149,7 +159,21 @@
 		@include('admin.include.powerd_by')
 	</div>
 	@include('admin.include.footer_links')
+	<script>
+		function filterByStatus() {
+			let selectedStatus = document.getElementById("statusFilter").value;
+			let rows = document.querySelectorAll("#example3 tbody tr");
 
+			rows.forEach(row => {
+				let rowStatus = row.getAttribute("data-status");
+
+				if (selectedStatus === "" || rowStatus === selectedStatus) {
+					row.style.display = "";
+				} else {
+					row.style.display = "none";
+				}
+			});
+		}
+	</script>
 	</body>
-
 	</html>

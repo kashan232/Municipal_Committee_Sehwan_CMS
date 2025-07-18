@@ -62,12 +62,11 @@
     <div class="content-body">
         <div class="container-fluid">
             <h3>Welcome, <strong>{{ Auth::user()->name }}</strong></h3>
-            <h6>Deputy Director</strong></h6>
             <!-- Cards Row -->
-            <div class="row">
+            <div class="row mt-3">
                 <!-- Card 1 -->
                 <div class="col-md-6 mb-4">
-                    <a href="{{ route('bhc-complaints') }}">
+                    <a href="{{ route('bhc-complaints') }}" style="text-decoration: none!important;" class="text-dark">
                         <div class="dashboard-card">
                             <div class="dashboard-icon bg-success-custom">
                                 <i class="fas fa-file-alt"></i>
