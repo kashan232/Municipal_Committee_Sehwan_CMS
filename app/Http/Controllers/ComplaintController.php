@@ -83,7 +83,7 @@ class ComplaintController extends Controller
                     'bhcByDistrict' => $bhcByDistrict,
                     'extByDistrict' => $extByDistrict
                 ]);
-            }else if ($usertype == 'DG') {
+            }else if ($usertype == 'Director_General') {
 
                 $agents = User::where('usertype', 'Agent')->get();
 

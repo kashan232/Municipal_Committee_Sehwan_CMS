@@ -43,7 +43,7 @@
         </ul>
         @endif
 
-        @if(Auth::check() && Auth::user()->usertype == 'DG')
+        @if(Auth::check() && Auth::user()->usertype == 'Director_General')
         <ul class="metismenu" id="menu">
             <li class="nav-label first">Main Menu</li>
             <li>
