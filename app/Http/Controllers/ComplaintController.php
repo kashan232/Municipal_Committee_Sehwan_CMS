@@ -83,6 +83,41 @@ class ComplaintController extends Controller
                     'bhcByDistrict' => $bhcByDistrict,
                     'extByDistrict' => $extByDistrict
                 ]);
+            }else if ($usertype == 'DG') {
+
+                $agents = User::where('usertype', 'Agent')->get();
+
+                $agentCount = $agents->count();
+                $bhcTotal = BhcComplain::whereNull('deleted_at')->count();
+                $extTotal = ExtensionComplaint::whereNull('deleted_at')->count();
+
+                $bhcByDistrict = BhcComplain::select('district', DB::raw('count(*) as total'))
+                    ->whereNull('deleted_at')
+                    ->groupBy('district')
+                    ->get();
+
+                $extByDistrict = ExtensionComplaint::select('district', DB::raw('count(*) as total'))
+                    ->whereNull('deleted_at')
+                    ->groupBy('district')
+                    ->get();
+
+                $agentPerformance = $agents->map(function ($agent) {
+                    return [
+                        'id' => $agent->id,
+                        'name' => $agent->name,
+                        'bhc_count' => BhcComplain::where('Agent_id', $agent->id)->whereNull('deleted_at')->count(),
+                        'extension_count' => ExtensionComplaint::where('Agent_id', $agent->id)->whereNull('deleted_at')->count(),
+                    ];
+                });
+
+                return view('admin.dg_dashboard', [
+                    'agentCount' => $agentCount,
+                    'bhcTotal' => $bhcTotal,
+                    'extTotal' => $extTotal,
+                    'agentPerformance' => $agentPerformance,
+                    'bhcByDistrict' => $bhcByDistrict,
+                    'extByDistrict' => $extByDistrict
+                ]);
             } else if ($usertype == 'DD') {
                 $authUser = Auth::user();
                 $userDistrict = $authUser->district; // e.g., jacobabad

@@ -44,6 +44,7 @@ Route::get('/admin/extension-complaints/{agent_id}', [ComplaintController::class
 
 Route::get('/agents', [AgentController::class, 'agents'])->name('agents');
 Route::post('/agents/store', [AgentController::class, 'store'])->name('agents.store');
+Route::post('/agents/update/{id}', [AgentController::class, 'update'])->name('agents.update');
 
 Route::get('/bhc-complaints-form', [BHCComplainFormController::class, 'bhc_complaints_form'])->name('bhc-complaints-form');
 Route::post('/bhc-complains/store', [BHCComplainFormController::class, 'store'])->name('bhc.complains.store');

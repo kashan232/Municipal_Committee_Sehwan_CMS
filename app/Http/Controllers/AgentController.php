@@ -49,4 +49,33 @@ class AgentController extends Controller
 
         return redirect()->back()->with('success', 'User added successfully.');
     }
+
+    public function update(Request $request, $id)
+    {
+        $request->validate([
+            'name' => 'required',
+            'cellphone' => 'required',
+            'email' => 'required|email|unique:users,email,' . $id,
+            'cnic' => 'required|unique:users,cnic,' . $id,
+            'usertype' => 'required',
+        ]);
+
+        $user = User::findOrFail($id);
+
+        $user->name = $request->name;
+        $user->cellphone = $request->cellphone;
+        $user->email = $request->email;
+        $user->cnic = $request->cnic;
+        $user->usertype = $request->usertype;
+        $user->district = $request->usertype === 'DD' ? $request->district : null;
+
+        // Password update (only if filled)
+        if ($request->filled('password')) {
+            $user->password = Hash::make($request->password);
+        }
+
+        $user->save();
+
+        return redirect()->back()->with('success', 'User updated successfully.');
+    }
 }
