@@ -50,6 +50,9 @@ Route::get('/bhc-complaints-form', [BHCComplainFormController::class, 'bhc_compl
 Route::post('/bhc-complains/store', [BHCComplainFormController::class, 'store'])->name('bhc.complains.store');
 Route::get('/bhc-complaints', [BHCComplainFormController::class, 'bhc_complaints'])->name('bhc-complaints');
 Route::post('/bhc-complaint/action/{id}', [BHCComplainFormController::class, 'takeAction'])->name('bhc_complaint.action');
+Route::post('/bhc-registration/inquiry/store', [BHCComplainFormController::class, 'bhcregistrationinquirystore'])->name('bhc.registration.inquiry.store');
+Route::get('/bhc-registration-inquiry', [BHCComplainFormController::class, 'bhc_registration_inquiry'])->name('bhc-registration-inquiry');
+
 
 Route::get('/Ict-complaints-form', [ICTComplainFormController::class, 'Ict_complaints_form'])->name('Ict-complaints-form');
 Route::post('/extension-complaints/store', [ICTComplainFormController::class, 'store'])->name('extension.complaints.store');

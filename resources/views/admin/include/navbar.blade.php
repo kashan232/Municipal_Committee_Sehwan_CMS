@@ -10,7 +10,7 @@
                         <a class="nav-link" href="#" role="button" data-toggle="dropdown">
                             <img src="{{ asset('admin/images/profile/education/user.png') }}" width="20" alt="">
                             <span class="text-dark">
-                                {{ Auth::user()->usertype === 'DD' ? 'AD/DD' : Auth::user()->usertype }}
+                                {{ Auth::user()->usertype === 'DD' ? 'AD/DD' : (Auth::user()->usertype === 'Director_General' ? 'DG' : Auth::user()->usertype) }}
                             </span>
                         </a>
                         <div class="dropdown-menu dropdown-menu-right">

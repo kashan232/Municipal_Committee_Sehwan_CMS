@@ -25,6 +25,7 @@
                 <ul aria-expanded="false">
                     <li><a href="{{ route('bhc-complaints') }}">BHC Complaints</a></li>
                     <li><a href="{{ route('extension-complaints') }}">Extension Complaints</a></li>
+                    <li><a href="{{ route('bhc-registration-inquiry') }}">BHC Registration Inquiry</a></li>
                 </ul>
             </li>
          
@@ -94,6 +95,7 @@
                 <ul aria-expanded="false">
                     <li><a href="{{ route('bhc-complaints-form') }}">Create Complain</a></li>
                     <li><a href="{{ route('bhc-complaints') }}">Complains</a></li>
+                    <li><a href="{{ route('bhc-registration-inquiry') }}">BHC Registration Inquiry</a></li>
                 </ul>
             </li>
 
@@ -140,6 +142,7 @@
                 </a>
                 <ul aria-expanded="false">
                     <li><a href="{{ route('bhc-complaints') }}">Complains</a></li>
+                    <li><a href="{{ route('bhc-registration-inquiry') }}">BHC Registration Inquiry</a></li>
                 </ul>
             </li>
 

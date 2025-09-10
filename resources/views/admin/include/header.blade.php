@@ -1,7 +1,7 @@
 <div class="nav-header">
     <a href="#" class="brand-logo">
         <div style="width: 100%;text-align:center;">
-            <img src="{{ asset('admin/images/ictlogo.png') }}" width="80" alt="">
+            <img src="{{ asset('admin/images/ictlogo.png') }}" width="50" alt="">
         </div>
     </a>
     <div class="nav-control">

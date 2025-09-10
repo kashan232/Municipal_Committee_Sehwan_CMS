@@ -71,19 +71,64 @@
         <div class="container-fluid">
             <div class="row">
                 <div class="col-md-12">
+                    <button type="button" class="btn btn-primary mb-3" data-bs-toggle="modal" data-bs-target="#recordRequestModal">
+                        Registration Inquiry
+                    </button>
+
+                    <!-- Modal -->
+                    <div class="modal fade" id="recordRequestModal" tabindex="-1" aria-labelledby="recordRequestLabel" aria-hidden="true">
+                        <div class="modal-dialog">
+                            <form method="POST" action="{{ route('bhc.registration.inquiry.store') }}">
+                                @csrf
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title" id="recordRequestLabel">Record Registration Inquiry</h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                    </div>
+
+                                    <div class="modal-body">
+                                        <div class="mb-3">
+                                            <label class="form-label fw-bold">Contact Number</label>
+                                            <input type="number" name="contact_number" class="form-control" required>
+                                        </div>
+
+                                        <div class="mb-3">
+                                            <label class="form-label fw-bold">District</label>
+                                            <select class="form-control" name="district" id="districtSelect" required>
+                                                <option value="">Select District</option>
+                                            </select>
+                                        </div>
+
+                                        <div class="mb-3">
+                                            <label class="form-label fw-bold">Name</label>
+                                            <input type="text" name="name" class="form-control">
+                                        </div>
+                                    </div>
+
+                                    <div class="modal-footer">
+                                        <button type="submit" class="btn btn-success">Submit Request</button>
+                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
                     <div class="card dashboard-card">
                         @if (session()->has('success'))
                         <div class="alert alert-success">
                             <strong>Success!</strong> {{ session('success') }}.
                         </div>
                         @endif
+
+
                         <form id="bhcForm" method="POST" action="{{ route('bhc.complains.store') }}">
                             @csrf
                             <h5 class="card-title mb-3">Search Farmer by CNIC</h5>
 
                             <div class="mb-3">
                                 <label for="cnicInput" class="form-label fw-bold">Enter CNIC</label>
-                                <input type="text" id="cnicInput" name="cnic" class="form-control" placeholder="e.g. 41504-8208750-9">
+                                <input type="text" id="cnicInput" name="cnic" class="form-control" data-inputmask="'mask': '99999-9999999-9'" placeholder="XXXXX-XXXXXXX-X" onkeydown="if(event.key === 'Enter'){ searchFarmer(); }">
                             </div>
                             <div class="mb-2">
                                 <button class="btn btn-success w-100" type="button" onclick="searchFarmer()">Search</button>
@@ -96,11 +141,33 @@
 
                                 <div class="card mt-4">
                                     <div class="card-body">
+
                                         <div class="mb-3">
                                             <div id="hiddenInputs"></div>
                                             <label for="note" class="form-label fw-semibold">Note</label>
-                                            <textarea class="form-control" id="note" name="note" rows="4" placeholder="Enter any note..."></textarea>
+                                            <select id="noteSelect" name="note" class="form-select mb-2">
+                                                <option value="">-- Select Note --</option>
+                                                <option value="Resolved">Resolved</option>
+                                                <option value="Incomplete documents">Incomplete documents</option>
+                                                <option value="Wrong CNIC">Wrong CNIC</option>
+                                                <option value="Verification pending">Verification pending</option>
+                                                <option value="Information mismatch">Information mismatch</option>
+                                                <option value="Other">Other</option>
+                                            </select>
+                                            <input type="text" id="noteInput" name="note" class="form-control"
+                                                placeholder="Enter custom note..." style="display:none;">
                                         </div>
+
+                                        <div class="mb-3">
+                                            <label for="complain_status" class="form-label fw-semibold">Take Action</label>
+                                            <select name="complain_status" id="complain_status" class="form-select" required>
+                                                <option value="">Select Status</option>
+                                                <option value="pending">Pending</option>
+                                                <option value="resolved">Resolved</option>
+                                                <option value="unresolved">Unresolved</option>
+                                            </select>
+                                        </div>
+
                                         <button type="submit" class="btn btn-success">Save</button>
                                     </div>
                                 </div>
@@ -118,8 +185,45 @@
 
 @include('admin.include.footer_links')
 <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
-
+<script src="https://cms.benazirharicard.gos.pk/assets/js/inputMask.js"></script>
 <script>
+    document.getElementById('noteSelect').addEventListener('change', function() {
+        let noteInput = document.getElementById('noteInput');
+        if (this.value === "Other") {
+            noteInput.style.display = "block";
+            noteInput.required = true;
+            noteInput.value = "";
+        } else if (this.value !== "") {
+            noteInput.style.display = "none";
+            noteInput.required = true;
+            noteInput.value = this.value;
+        } else {
+            noteInput.style.display = "none";
+            noteInput.required = false;
+            noteInput.value = "";
+        }
+    });
+
+    $.get('https://cms.benazirharicard.gos.pk/api/get-districts', function(response) {
+        let options = `<option value="">Select District</option>`;
+        response.districts.forEach(d => {
+            options += `<option value="${d.district}">${d.district}</option>`;
+        });
+        $('#districtSelect').html(options);
+    });
+</script>
+<script>
+    $(document).ready(function() {
+        $(":input").inputmask(); // only once
+    });
+
+    document.getElementById("cnicInput").addEventListener("keydown", function(e) {
+        if (e.key === "Enter") {
+            e.preventDefault(); // prevent form submission
+            searchFarmer();
+        }
+    });
+
     function searchFarmer() {
         let cnic = document.getElementById("cnicInput").value.trim();
         if (cnic === "") {
@@ -134,106 +238,113 @@
                     let hiddenInputsHTML = '';
 
                     data.farmers.forEach((farmer, index) => {
-
                         let fieldOfficer = "",
                             agriOfficer = "",
                             lro = "";
 
                         if (Array.isArray(farmer.users)) {
                             farmer.users.forEach(user => {
-                                if (user.usertype === "Field_Officer") fieldOfficer = user.name;
-                                if (user.usertype === "Agri_Officer") agriOfficer = user.name;
-                                if (user.usertype === "Land_Revenue_Officer") lro = user.name;
+                                if (user.usertype === "Field_Officer" && user.field_officer) {
+                                    fieldOfficer = `${user.name || ''} ${user.field_officer.contact_number ? '(' + user.field_officer.contact_number + ')' : ''}`;
+                                }
+
+                                if (user.usertype === "Agri_Officer" && user.agri_officer) {
+                                    agriOfficer = `${user.name || ''} ${user.agri_officer.contact_number ? '(' + user.agri_officer.contact_number + ')' : ''}`;
+                                }
+
+                                if (user.usertype === "Land_Revenue_Officer" && user.lrd_officer) {
+                                    lro = `${user.name || ''} ${user.lrd_officer.contact_number ? '(' + user.lrd_officer.contact_number + ')' : ''}`;
+                                }
                             });
                         }
 
+
                         hiddenInputsHTML += `
-                            <input type="hidden" name="farmers[${index}][name]" value="${farmer.name || ''}">
-                            <input type="hidden" name="farmers[${index}][district]" value="${farmer.district || ''}">
-                            <input type="hidden" name="farmers[${index}][tappa]" value="${farmer.tappa || ''}">
-                            <input type="hidden" name="farmers[${index}][verify_status]" value="${farmer.verification_status}">
-                            <input type="hidden" name="farmers[${index}][reject_reason]" value="${farmer.declined_reason}">
-                            <input type="hidden" name="farmers[${index}][field_officer]" value="${fieldOfficer}">
-                            <input type="hidden" name="farmers[${index}][agri_officer]" value="${agriOfficer}">
-                            <input type="hidden" name="farmers[${index}][lro]" value="${lro}">
-                        `;
+                        <input type="hidden" name="farmers[${index}][name]" value="${farmer.name || ''}">
+                        <input type="hidden" name="farmers[${index}][district]" value="${farmer.district || ''}">
+                        <input type="hidden" name="farmers[${index}][tappa]" value="${farmer.tappa || ''}">
+                        <input type="hidden" name="farmers[${index}][verify_status]" value="${farmer.verification_status || 'Pending at FA'}">
+                        <input type="hidden" name="farmers[${index}][reject_reason]" value="${farmer.declined_reason || ''}">
+                        <input type="hidden" name="farmers[${index}][field_officer]" value="${fieldOfficer}">
+                        <input type="hidden" name="farmers[${index}][agri_officer]" value="${agriOfficer}">
+                        <input type="hidden" name="farmers[${index}][lro]" value="${lro}">
+                    `;
                     });
-                    // Inject all hidden fields into the form
+
                     document.getElementById("hiddenInputs").innerHTML = hiddenInputsHTML;
-                    // ✅ Show farmer data in card view
+
                     let allFarmersHTML = "";
 
                     data.farmers.forEach((farmer, index) => {
-                        allFarmersHTML += `
-                        <div class="card mb-4 shadow-sm">
-                            <div class="card-header text-white fw-bold" style="background: #198754;">
-                                Form #${index + 1}
-                            </div>
-                            <div class="card-body p-0">
-                                <div class="table-responsive">
-                                    <table class="table table-bordered table-striped mb-0">
-                                        <tbody>`;
-
-                        const fields = {
-                            "Name": farmer.name,
-                            "Father Name": farmer.father_name,
-                            "Surname": farmer.surname,
-                            "CNIC": farmer.cnic,
-                            "Mobile": farmer.mobile,
-                            "District": farmer.district,
-                            "Tehsil": farmer.tehsil,
-                            "UC": farmer.uc,
-                            "Tappa": farmer.tappa,
-                            "Dah": farmer.dah,
-                            "Village": farmer.village,
-                            "Survey No": farmer.survey_no,
-                            "Verify Status": formatStatus(farmer.verification_status),
-                            "Reject Reason": farmer.declined_reason
-                        };
-
-                        // extract users
-                        let fieldOfficer = "N/A";
-                        let agriOfficer = "N/A";
-                        let lro = "N/A";
+                        // officers ka data
+                        let fieldOfficer = "N/A",
+                            agriOfficer = "N/A",
+                            lro = "N/A";
 
                         if (Array.isArray(farmer.users)) {
                             farmer.users.forEach(user => {
-                                if (user.usertype === "Field_Officer") fieldOfficer = user.name;
-                                if (user.usertype === "Agri_Officer") agriOfficer = user.name;
-                                if (user.usertype === "Land_Revenue_Officer") lro = user.name;
+                                if (user.usertype === "Field_Officer" && user.field_officer) {
+                                    fieldOfficer = `${user.name || ''} ${user.field_officer.contact_number ? '(' + user.field_officer.contact_number + ')' : ''}`;
+                                }
+
+                                if (user.usertype === "Agri_Officer" && user.agri_officer) {
+                                    agriOfficer = `${user.name || ''} ${user.agri_officer.contact_number ? '(' + user.agri_officer.contact_number + ')' : ''}`;
+                                }
+
+                                if (user.usertype === "Land_Revenue_Officer" && user.lrd_officer) {
+                                    lro = `${user.name || ''} ${user.lrd_officer.contact_number ? '(' + user.lrd_officer.contact_number + ')' : ''}`;
+                                }
                             });
                         }
 
-                        // inject these into fields for display
-                        fields["Field Officer (FA)"] = fieldOfficer;
-                        fields["Agri Officer (AO)"] = agriOfficer;
-                        fields["Land Revenue Officer (LRO)"] = lro;
-
-
-                        let fieldEntries = Object.entries(fields);
-                        for (let i = 0; i < fieldEntries.length; i += 3) {
-                            allFarmersHTML += `<tr>`;
-
-                            for (let j = i; j < i + 3; j++) {
-                                if (fieldEntries[j]) {
-                                    const [label, value] = fieldEntries[j];
-                                    allFarmersHTML += `
-                                                            <th>${label}</th>
-                                                            <td>${value || 'N/A'}</td>`;
-                                } else {
-                                    allFarmersHTML += `<th></th><td></td>`;
-                                }
-                            }
-
-                            allFarmersHTML += `</tr>`;
-                        }
 
                         allFarmersHTML += `
-                                        </tbody>
-                                    </table>
-                                </div>
+                    <div class="card mb-4 shadow-sm">
+                        <div class="card-header text-white fw-bold" style="background: #198754;">
+                            Form #${index + 1}
+                        </div>
+                        <div class="card-body p-0">
+                            <div class="table-responsive">
+                                <table class="table table-bordered table-striped mb-0">
+                                    <tbody>
+                                        <tr>
+                                            <th>Name</th><td>${farmer.name || ''}</td>
+                                            <th>Father Name</th><td>${farmer.father_name || ''}</td>
+                                            <th>Surname</th><td>${farmer.surname || ''}</td>
+                                        </tr>
+                                        <tr>
+                                            <th>CNIC</th><td>${farmer.cnic || ''}</td>
+                                            <th>Mobile</th><td>${farmer.mobile || ''}</td>
+                                            <th>District</th><td>${farmer.district || ''}</td>
+                                        </tr>
+                                        <tr>
+                                            <th>Tehsil</th><td>${farmer.tehsil || ''}</td>
+                                            <th>UC</th><td>${farmer.uc || ''}</td>
+                                            <th>Tappa</th><td>${farmer.tappa || ''}</td>
+                                        </tr>
+                                        <tr>
+                                            <th>Dah</th><td>${farmer.dah || ''}</td>
+                                            <th>Village</th><td>${farmer.village || ''}</td>
+                                            <th>Survey No</th><td>${farmer.survey_no || ''}</td>
+                                        </tr>
+                                        <tr>
+                                            <th>Verify Status</th>
+                                            <td colspan="5">${farmer.verification_status ? formatStatus(farmer.verification_status) : '<span class="badge bg-warning text-dark">Pending at FA</span>'}</td>
+                                        </tr>
+                                        <tr>
+                                            <th>Reject Reason</th>
+                                            <td colspan="5">${farmer.declined_reason || ''}</td>
+                                        </tr>
+                                        <tr>
+                                            <th>Field Assistant (FA)</th><td>${fieldOfficer}</td>
+                                            <th>Agri Officer (AO)</th><td>${agriOfficer}</td>
+                                            <th>Land Revenue Department (LRD)</th><td>${lro}</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
                             </div>
-                        </div>`;
+                        </div>
+                    </div>`;
                     });
 
                     document.getElementById("farmerInfoList").innerHTML = allFarmersHTML;
@@ -249,18 +360,23 @@
     }
 
     function formatStatus(status) {
-        if (!status) return 'N/A';
+        if (!status) return '<span class="badge bg-warning text-dark">Pending at FA</span>';
 
-        // Format the status string (e.g. rejected_by_ao → Rejected by AO)
+        // Format the status string nicely
         let formatted = status.replace(/_/g, ' ')
             .replace(/\b\w/g, char => char.toUpperCase());
 
-        // Set badge color based on status
-        let badgeClass = 'bg-secondary';
-        if (status.includes('approved')) badgeClass = 'bg-success';
-        else if (status.includes('rejected')) badgeClass = 'bg-danger';
-        else if (status.includes('pending') || status.includes('requested')) badgeClass = 'bg-warning text-white';
+        // Badge color logic
+        let badgeClass = 'bg-secondary'; // default gray
 
-        return `<span class="badge text-white" style="background-color: #f34236 !important;">${formatted}</span>`;
+        if (status.toLowerCase().includes('verified')) {
+            badgeClass = 'bg-success'; // green
+        } else if (status.toLowerCase().includes('rejected')) {
+            badgeClass = 'bg-danger'; // red
+        } else if (status.toLowerCase().includes('pending')) {
+            badgeClass = 'bg-warning text-dark'; // yellow
+        }
+
+        return `<span class="badge ${badgeClass}">${formatted}</span>`;
     }
 </script>

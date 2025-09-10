@@ -8978,7 +8978,9 @@ a {
   padding-left: 17.1875rem;
   background-color: #F7F8FA; }
   .footer .copyright {
-    padding: 0.9375rem; }
+    padding: 0.9375rem; 
+    font-size:12px;
+  }
     .footer .copyright p {
       text-align: center;
       margin: 0; }

@@ -66,6 +66,9 @@ class ICTComplainFormController extends Controller
         if ($user->usertype === 'admin') {
             // Admin sees all extension complaints
             $complaints = ExtensionComplaint::whereNull('deleted_at')->latest()->get();
+        }elseif ($user->usertype === 'Director_General') {
+            // Admin sees all complaints
+            $complaints = ExtensionComplaint::whereNull('deleted_at')->latest()->get();
         } elseif ($user->usertype === 'Agent') {
             // Agent sees only their own extension complaints
             $complaints = ExtensionComplaint::where('Agent_id', $user->id)

@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
+
 <head>
     <meta charset="UTF-8">
     <title> Login</title>
@@ -259,6 +260,20 @@
             display: none;
         }
     }
+
+    .alert {
+        position: relative;
+        padding: 0.75rem 1.25rem;
+        border: 1px solid transparent;
+        border-radius: 0.25rem;
+        margin: 10px 0;
+    }
+
+    .alert-danger {
+        color: #721c24;
+        background-color: #f8d7da;
+        border-color: #f5c6cb;
+    }
 </style>
 
 <body>
@@ -266,11 +281,11 @@
         <input type="checkbox" id="flip">
         <div class="cover">
             <div class="front">
-                <img src="{{ asset('admin/images/loginbg.jpg') }}" alt="">
-                <div class="text">
+                <img src="{{ asset('admin/images/helpline.png') }}" alt="">
+                <!-- <div class="text">
                     <span class="text-1">Welcome To ICT Agricultural <br> </span>
                     <span class="text-2">Let's get connected</span>
-                </div>
+                </div> -->
             </div>
         </div>
         <div class="forms">
@@ -279,18 +294,23 @@
                     <div class="title">Login</div>
                     <form method="POST" action="{{ route('login') }}">
                         @csrf
+                        @if ($errors->any())
+                        <div class="alert alert-danger mt-2">
+                            @foreach ($errors->all() as $error)
+                            <p>{{ $error }}</p>
+                            @endforeach
+                        </div>
+                        @endif
                         <div class="input-boxes">
                             <div class="input-box">
                                 <i class="fas fa-envelope"></i>
                                 <x-input-label for="email" />
                                 <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email')" placeholder="Email" required autofocus autocomplete="username" />
-                                <x-input-error :messages="$errors->get('email')" class="mt-2" />
                             </div>
                             <div class="input-box">
                                 <i class="fas fa-lock"></i>
                                 <x-input-label for="password" />
                                 <x-text-input id="password" class="block mt-1 w-full" type="password" name="password" placeholder="Password" required autocomplete="current-password" />
-                                <x-input-error :messages="$errors->get('password')" class="mt-2" />
                             </div>
                             <div class="button input-box">
                                 <input type="Submit" value="Login">

@@ -7,6 +7,7 @@ use App\Models\ComplainRemark;
 use App\Models\Complaint;
 use App\Models\District;
 use App\Models\ExtensionComplaint;
+use App\Models\RegistrationInquiry;
 use App\Models\Tehsil;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -28,23 +29,51 @@ class ComplaintController extends Controller
 
                 $Agent_id = Auth::id();
 
-                // Total counts
-                $bhcCount = BHCComplain::where('Agent_id', $Agent_id)->count();
+                // Total BHC counts
+                $bhcCount      = BhcComplain::where('Agent_id', $Agent_id)->count();
+                $bhcPending    = BhcComplain::where('Agent_id', $Agent_id)->where('complain_status', 'pending')->count();
+                $bhcResolved   = BhcComplain::where('Agent_id', $Agent_id)->where('complain_status', 'resolved')->count();
+                $bhcUnresolved = BhcComplain::where('Agent_id', $Agent_id)->where('complain_status', 'unresolved')->count();
+
+                // map to the blade variable names you used
+                $pendingCount  = $bhcPending;
+                $resolvedCount = $bhcResolved;
+                $unresolvedCount = $bhcUnresolved;
+
+                // Extension Complaints
                 $extensionCount = ExtensionComplaint::where('Agent_id', $Agent_id)->count();
 
-                // District-wise counts
+                // Registration Inquiries
+                $regInquiryCount = RegistrationInquiry::where('Agent_id', $Agent_id)->count();
+
+                // District-wise counts with status split
                 $bhcByDistrict = BhcComplain::where('Agent_id', $Agent_id)
-                    ->select('district', DB::raw('count(*) as total'))
+                    ->select(
+                        'district',
+                        DB::raw("COUNT(*) as total_count"),
+                        DB::raw("SUM(CASE WHEN complain_status = 'pending' THEN 1 ELSE 0 END) as pending_count"),
+                        DB::raw("SUM(CASE WHEN complain_status = 'resolved' THEN 1 ELSE 0 END) as resolved_count"),
+                        DB::raw("SUM(CASE WHEN complain_status = 'unresolved' THEN 1 ELSE 0 END) as unresolved_count")
+                    )
                     ->groupBy('district')
                     ->get();
+
 
                 $extByDistrict = ExtensionComplaint::where('Agent_id', $Agent_id)
                     ->select('district', DB::raw('count(*) as total'))
                     ->groupBy('district')
                     ->get();
+
                 return view('agent.agent_dashboard', compact(
                     'bhcCount',
+                    'bhcPending',
+                    'bhcResolved',
+                    'bhcUnresolved',
+                    'pendingCount',
+                    'resolvedCount',
+                    'unresolvedCount',
                     'extensionCount',
+                    'regInquiryCount',
                     'bhcByDistrict',
                     'extByDistrict'
                 ));
@@ -83,7 +112,7 @@ class ComplaintController extends Controller
                     'bhcByDistrict' => $bhcByDistrict,
                     'extByDistrict' => $extByDistrict
                 ]);
-            }else if ($usertype == 'Director_General') {
+            } else if ($usertype == 'Director_General') {
 
                 $agents = User::where('usertype', 'Agent')->get();
 
@@ -119,19 +148,36 @@ class ComplaintController extends Controller
                     'extByDistrict' => $extByDistrict
                 ]);
             } else if ($usertype == 'DD') {
-                $authUser = Auth::user();
-                $userDistrict = $authUser->district; // e.g., jacobabad
+                $authUser     = Auth::user();
+                $userDistrict = $authUser->district; // DD ka assigned district
 
-                // Total counts (for that district)
-                $bhcCount = BHCComplain::where('district', $userDistrict)->count();
-                $extensionCount = ExtensionComplaint::where('district', $userDistrict)->count();
+                // Total BHC counts (district specific)
+                $bhcCount      = BhcComplain::where('district', $userDistrict)->count();
+                $bhcPending    = BhcComplain::where('district', $userDistrict)->where('complain_status', 'pending')->count();
+                $bhcResolved   = BhcComplain::where('district', $userDistrict)->where('complain_status', 'resolved')->count();
+                $bhcUnresolved = BhcComplain::where('district', $userDistrict)->where('complain_status', 'unresolved')->count();
 
-                // District-wise counts (only for their assigned district)
+                // Mapping to blade vars
+                $pendingCount    = $bhcPending;
+                $resolvedCount   = $bhcResolved;
+                $unresolvedCount = $bhcUnresolved;
+
+                // Extension Complaints (district specific)
+                $extensionCount   = ExtensionComplaint::where('district', $userDistrict)->count();
+                $regInquiryCount  = RegistrationInquiry::where('district', $userDistrict)->count();
+
+                // BHC by district (sirf ek district hoga lekin status split karke bhejenge)
                 $bhcByDistrict = BhcComplain::where('district', $userDistrict)
-                    ->select('district', DB::raw('count(*) as total'))
+                    ->select(
+                        'district',
+                        DB::raw("COUNT(*) as total_count"),
+                        DB::raw("SUM(CASE WHEN complain_status = 'pending' THEN 1 ELSE 0 END) as pending_count"),
+                        DB::raw("SUM(CASE WHEN complain_status = 'resolved' THEN 1 ELSE 0 END) as resolved_count"),
+                        DB::raw("SUM(CASE WHEN complain_status = 'unresolved' THEN 1 ELSE 0 END) as unresolved_count")
+                    )
                     ->groupBy('district')
                     ->get();
-
+                // Extension chart (sirf us district ka)
                 $extByDistrict = ExtensionComplaint::where('district', $userDistrict)
                     ->select('district', DB::raw('count(*) as total'))
                     ->groupBy('district')
@@ -139,7 +185,14 @@ class ComplaintController extends Controller
 
                 return view('dd.dd_dashboard', compact(
                     'bhcCount',
+                    'bhcPending',
+                    'bhcResolved',
+                    'bhcUnresolved',
+                    'pendingCount',
+                    'resolvedCount',
+                    'unresolvedCount',
                     'extensionCount',
+                    'regInquiryCount',
                     'bhcByDistrict',
                     'extByDistrict'
                 ));

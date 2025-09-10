@@ -1,6 +1,20 @@
 	@include('admin.include.main_header')
 	<!-- In HEAD (main_header) -->
+	<style>
+		.blink {
+			animation: blinker 1s linear infinite;
+		}
 
+		@keyframes blinker {
+			50% {
+				opacity: 0.3;
+			}
+		}
+
+		.row-highlight>td {
+			background-color: #ffcccc !important;
+		}
+	</style>
 	<div id="main-wrapper">
 		@include('admin.include.header')
 		@include('admin.include.navbar')
@@ -15,20 +29,32 @@
 							</div>
 							<div class="card-body">
 								<div class="table-responsive">
-									<div class="mb-4 mt-3">
-										<label for="statusFilter" class="form-label font-weight-bold">Filter by Status:</label>
-										<select id="statusFilter" class="form-select" onchange="filterByStatus()">
-											<option value="">All</option>
-											<option value="pending">Pending</option>
-											<option value="resolved">Resolved</option>
-											<option value="unresolved">Unresolved</option>
-										</select>
+									<div class="row mb-4 mt-3">
+										<div class="col-md-6">
+											<label for="statusFilter" class="form-label font-weight-bold">Filter by Status:</label>
+											<select id="statusFilter" class="form-select" onchange="applyFilters()">
+												<option value="">All</option>
+												<option value="pending">Pending</option>
+												<option value="resolved">Resolved</option>
+												<option value="unresolved">Unresolved</option>
+											</select>
+										</div>
+										@if(Auth::check() && Auth::user()->usertype == 'Agent')
+										<div class="col-md-6">
+											<label for="districtSelect" class="form-label font-weight-bold">District:</label>
+											<select class="form-select" name="district" id="districtSelect" onchange="applyFilters()" required>
+												<option value="">Select District</option>
+											</select>
+										</div>
+										@endif
+
 									</div>
 
-									<table id="example3" class="display table table-striped">
+
+									<table id="example3" class="display table">
 										<thead>
 											<tr>
-												<th>ID</th>
+												<th>Sno#</th>
 												<th>Agent</th>
 												<th>CNIC</th>
 												<th>Comment</th>
@@ -43,13 +69,26 @@
 												<th>Status</th> <!-- New -->
 												<th>Note</th> <!-- New -->
 												<th>Date</th>
+												<th>Days Aging</th>
 												<th>Action</th>
 											</tr>
 										</thead>
 										<tbody>
-											@forelse($complaints as $complaint)
-											<tr data-status="{{ strtolower($complaint->complain_status) }}">
-												<td>{{ $complaint->id }}</td>
+											@forelse($complaints as $index => $complaint)
+											@php
+											$status = strtolower($complaint->complain_status);
+											$createdDate = $complaint->created_at ? \Carbon\Carbon::parse($complaint->created_at) : null;
+											$now = \Carbon\Carbon::now();
+											$daysPassed = $createdDate ? $createdDate->diffInDays($now) : null;
+
+											$showAlert = $status === 'pending' && $daysPassed >= 3;
+											$isRejected = \Illuminate\Support\Str::startsWith($complaint->verify_status, 'rejected');
+
+											$rowClass = ($showAlert || $isRejected) ? 'row-highlight' : '';
+											@endphp
+											<tr class="{{ $rowClass }}" data-status="{{ $status }}">
+
+												<td>{{ $loop->iteration }}</td>
 												<td>{{ $complaint->agent->name ?? 'N/A' }}</td>
 												<td>{{ $complaint->cnic }}</td>
 												<td>{{ $complaint->note }}</td>
@@ -73,10 +112,7 @@
 
 												<!-- Complaint Status Column -->
 												<td>
-													@php
-													$status = $complaint->complain_status;
-													@endphp
-
+													@php $status = $complaint->complain_status; @endphp
 													@if($status == 'resolved')
 													<span class="badge bg-success text-white">Resolved</span>
 													@elseif($status == 'unresolved')
@@ -89,12 +125,30 @@
 												</td>
 
 												<!-- Complaint Note Column -->
-												<td>
-													<span>
-														{{ $complaint->complain_note ?? '' }}
-													</span>
-												</td>
+												<td>{{ $complaint->complain_note ?? '' }}</td>
+
 												<td>{{ \Carbon\Carbon::parse($complaint->created_at)->format('d M Y') }}</td>
+												<td>
+													@php $status = $complaint->complain_status; @endphp
+
+													@if($status == 'pending')
+													@if($daysPassed !== null)
+													<span class="badge {{ $daysPassed >= 3 ? 'bg-danger' : 'bg-warning text-dark' }}">
+														{{ $daysPassed }} {{ Str::plural('day', $daysPassed) }}
+													</span>
+													@if($showAlert)
+													<div class="mt-1 text-danger blink" style="font-size: 12px; font-weight: 600;">
+														⚠ Pending Too Long!
+													</div>
+													@endif
+													@else
+													<span class="text-muted">-</span>
+													@endif
+													@else
+													<span class="text-muted">-</span>
+													@endif
+												</td>
+
 												<td>
 													<!-- Take Action Button -->
 													<button type="button" class="btn btn-sm btn-danger" data-bs-toggle="modal" data-bs-target="#takeActionModal{{ $complaint->id }}">
@@ -109,10 +163,9 @@
 																@method('POST')
 																<div class="modal-content">
 																	<div class="modal-header">
-																		<h5 class="modal-title" id="modalLabel{{ $complaint->id }}">Take Action on Complaint #{{ $complaint->id }}</h5>
-																		<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+																		<h5 class="modal-title">Take Action on Complaint #{{ $complaint->id }}</h5>
+																		<button type="button" class="btn-close" data-bs-dismiss="modal"></button>
 																	</div>
-
 																	<div class="modal-body">
 																		<div class="mb-3">
 																			<label for="complain_status" class="form-label">Status</label>
@@ -123,13 +176,11 @@
 																				<option value="unresolved" {{ $complaint->complain_status == 'unresolved' ? 'selected' : '' }}>Unresolved</option>
 																			</select>
 																		</div>
-
 																		<div class="mb-3">
 																			<label for="complain_note" class="form-label">Note</label>
 																			<textarea name="complain_note" class="form-control" rows="3">{{ $complaint->complain_note }}</textarea>
 																		</div>
 																	</div>
-
 																	<div class="modal-footer">
 																		<button type="submit" class="btn btn-success">Save Changes</button>
 																		<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
@@ -146,6 +197,7 @@
 											</tr>
 											@endforelse
 										</tbody>
+
 									</table>
 
 
@@ -159,21 +211,78 @@
 		@include('admin.include.powerd_by')
 	</div>
 	@include('admin.include.footer_links')
+
 	<script>
+		$(document).ready(function() {
+			if ($.fn.DataTable.isDataTable('#example3')) {
+				$('#example3').DataTable().destroy();
+			}
+
+			let table = $('#example3').DataTable({
+				"order": [
+					[0, "desc"]
+				],
+				"pageLength": 10
+			});
+
+			// Populate District Dropdown
+			$.get('https://cms.benazirharicard.gos.pk/api/get-districts', function(response) {
+				let options = `<option value="">Select District</option>`;
+				response.districts.forEach(d => {
+					options += `<option value="${d.district}">${d.district}</option>`;
+				});
+				$('#districtSelect').html(options);
+			});
+
+			// Apply both filters together
+			window.applyFilters = function() {
+				let status = $('#statusFilter').val();
+				let district = $('#districtSelect').val();
+
+				// Column indexes (adjust if needed):
+				// Status = col 12, District = col 5
+				table.column(12).search(status ? '^' + status + '$' : '', true, false);
+				table.column(5).search(district ? '^' + district + '$' : '', true, false);
+				table.draw();
+			};
+		});
+	</script>
+	<!-- <script>
+		$(document).ready(function() {
+			if ($.fn.DataTable.isDataTable('#example3')) {
+				$('#example3').DataTable().destroy();
+			}
+
+			$('#example3').DataTable({
+				"order": [
+					[0, "desc"]
+				],
+				"pageLength": 10
+			});
+		});
+
 		function filterByStatus() {
 			let selectedStatus = document.getElementById("statusFilter").value;
-			let rows = document.querySelectorAll("#example3 tbody tr");
 
-			rows.forEach(row => {
-				let rowStatus = row.getAttribute("data-status");
+			let table = $('#example3').DataTable();
 
-				if (selectedStatus === "" || rowStatus === selectedStatus) {
-					row.style.display = "";
-				} else {
-					row.style.display = "none";
-				}
-			});
+			if (selectedStatus === "") {
+				table.column(12).search("").draw(); // column 12 = "Status"
+			} else {
+				table.column(12).search('^' + selectedStatus + '$', true, false).draw();
+			}
 		}
-	</script>
+
+		$(document).ready(function() {
+			$.get('https://cms.benazirharicard.gos.pk/api/get-districts', function(response) {
+				let options = `<option value="">Select District</option>`;
+				response.districts.forEach(d => {
+					options += `<option value="${d.district}">${d.district}</option>`;
+				});
+				$('#districtSelect').html(options);
+			});
+		});
+	</script> -->
 	</body>
+
 	</html>
