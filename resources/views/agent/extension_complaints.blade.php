@@ -80,9 +80,12 @@
 												</td>
 												<td>
 													<!-- Button trigger modal -->
+													@if(Auth::user()->usertype === 'admin' || Auth::user()->usertype === 'Agent' || Auth::user()->usertype === 'DD')
 													<button type="button" class="btn btn-sm btn-danger" data-bs-toggle="modal" data-bs-target="#modal{{ $complaint->id }}">
 														Take Action
 													</button>
+													@endif
+
 												</td>
 											</tr>
 

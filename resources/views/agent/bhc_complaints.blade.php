@@ -32,12 +32,13 @@
 									<div class="row mb-4 mt-3">
 										<div class="col-md-6">
 											<label for="statusFilter" class="form-label font-weight-bold">Filter by Status:</label>
-											<select id="statusFilter" class="form-select" onchange="applyFilters()">
-												<option value="">All</option>
-												<option value="pending">Pending</option>
-												<option value="resolved">Resolved</option>
-												<option value="unresolved">Unresolved</option>
+											<select name="status" class="form-control" id="statusFilter" onchange="applyFilters()">
+												<option value="" {{ $status == '' ? 'selected' : '' }}>All</option>
+												<option value="pending" {{ $status == 'pending' ? 'selected' : '' }}>Pending</option>
+												<option value="resolved" {{ $status == 'resolved' ? 'selected' : '' }}>Resolved</option>
+												<option value="unresolved" {{ $status == 'unresolved' ? 'selected' : '' }}>Unresolved</option>
 											</select>
+
 										</div>
 										@if(Auth::check() && Auth::user()->usertype == 'Agent')
 										<div class="col-md-6">
@@ -151,9 +152,14 @@
 
 												<td>
 													<!-- Take Action Button -->
-													<button type="button" class="btn btn-sm btn-danger" data-bs-toggle="modal" data-bs-target="#takeActionModal{{ $complaint->id }}">
+													@if(Auth::user()->usertype === 'admin' || Auth::user()->usertype === 'Agent' || Auth::user()->usertype === 'DD')
+													<button type="button"
+														class="btn btn-sm btn-danger"
+														data-bs-toggle="modal"
+														data-bs-target="#takeActionModal{{ $complaint->id }}">
 														Take Action
 													</button>
+													@endif
 
 													<!-- Modal -->
 													<div class="modal fade" id="takeActionModal{{ $complaint->id }}" tabindex="-1" aria-labelledby="modalLabel{{ $complaint->id }}" aria-hidden="true">

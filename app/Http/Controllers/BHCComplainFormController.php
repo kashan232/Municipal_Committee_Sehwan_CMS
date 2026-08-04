@@ -51,32 +51,32 @@ class BHCComplainFormController extends Controller
         }
     }
 
-    public function bhc_complaints()
+    public function bhc_complaints(Request $request)
     {
         if (!Auth::check()) {
             abort(401); // Unauthorized
         }
 
         $user = Auth::user();
+        $status = $request->get('status'); // query string se status lo
 
         if ($user->usertype === 'admin' || $user->usertype === 'Director_General') {
-            // Admin & DG see all complaints
-            $complaints = BhcComplain::whereNull('deleted_at')->latest()->get();
+            $query = BhcComplain::whereNull('deleted_at');
         } elseif ($user->usertype === 'Agent') {
-            // Agent sees only their own complaints
-            $complaints = BhcComplain::where('Agent_id', $user->id)
-                ->whereNull('deleted_at')
-                ->orderBy('id', 'desc')
-                ->get();
+            $query = BhcComplain::where('Agent_id', $user->id)
+                ->whereNull('deleted_at');
         } elseif ($user->usertype === 'DD') {
-            // Deputy Director sees complaints of their assigned district
-            $complaints = BhcComplain::where('district', $user->district)
-                ->whereNull('deleted_at')
-                ->latest()
-                ->get();
+            $query = BhcComplain::where('district', $user->district)
+                ->whereNull('deleted_at');
         } else {
             abort(403, 'Unauthorized access');
         }
+        // ✅ Status filter lagao agar diya gaya ho
+        if ($status) {
+            $query->where('complain_status', $status);
+        }
+
+        $complaints = $query->latest()->get();
 
         // ✅ Add working days calculation
         $complaints = $complaints->map(function ($complaint) {
@@ -92,13 +92,14 @@ class BHCComplainFormController extends Controller
                 }
             }
 
-            // Store new property "days_aging"
             $complaint->days_aging = max(0, $workingDays - 1);
 
             return $complaint;
         });
-        return view('agent.bhc_complaints', compact('complaints'));
+
+        return view('agent.bhc_complaints', compact('complaints', 'status'));
     }
+
 
 
     public function takeAction(Request $request, $id)
@@ -120,6 +121,7 @@ class BHCComplainFormController extends Controller
     {
         $request->validate([
             'contact_number' => 'required',
+            'cnic' => 'required',
             'district'     => 'required',
             'name'   => 'nullable',
         ]);
@@ -128,6 +130,7 @@ class BHCComplainFormController extends Controller
         RegistrationInquiry::create([
             'Agent_id'       => $Agent_id,
             'contact_number' => $request->contact_number,
+            'cnic' => $request->cnic,
             'district'     => $request->district,
             'name'   => $request->name,
         ]);

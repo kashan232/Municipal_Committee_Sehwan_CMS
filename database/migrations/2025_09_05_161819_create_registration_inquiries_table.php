@@ -13,9 +13,13 @@ return new class extends Migration
     {
         Schema::create('registration_inquiries', function (Blueprint $table) {
             $table->id();
+            $table->text('Agent_id')->nullable();
+            $table->text('contact_number')->nullable();
+            $table->text('cnic')->nullable();
+            $table->text('district')->nullable();
+            $table->text('name')->nullable();
             $table->timestamps();
             $table->softDeletes();
-
         });
     }
 

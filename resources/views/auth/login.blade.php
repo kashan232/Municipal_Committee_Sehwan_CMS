@@ -1,327 +1,270 @@
 <!DOCTYPE html>
-<html lang="en" dir="ltr">
-
+<html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title> Login</title>
-    <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-</head>
-<style>
-    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@200;300;400;500;600;700&display=swap');
-
-    * {
-        margin: 0;
-        padding: 0;
-        box-sizing: border-box;
-        font-family: "Poppins", sans-serif;
-    }
-
-    body {
-        min-height: 100vh;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        background: #e3e3e3;
-        padding: 30px;
-    }
-
-    .container {
-        position: relative;
-        max-width: 850px;
-        width: 100%;
-        background: #fff;
-        padding: 40px 30px;
-        box-shadow: 0 5px 10px rgba(0, 0, 0, 0.2);
-        perspective: 2700px;
-    }
-
-    .container .cover {
-        position: absolute;
-        top: 0;
-        left: 50%;
-        height: 100%;
-        width: 50%;
-        z-index: 98;
-        transition: all 1s ease;
-        transform-origin: left;
-        transform-style: preserve-3d;
-        backface-visibility: hidden;
-    }
-
-    .container #flip:checked~.cover {
-        transform: rotateY(-180deg);
-    }
-
-    .container #flip:checked~.forms .login-form {
-        pointer-events: none;
-    }
-
-    .container .cover .front,
-    .container .cover .back {
-        position: absolute;
-        top: 0;
-        left: 0;
-        height: 100%;
-        width: 100%;
-    }
-
-    .cover .back {
-        transform: rotateY(180deg);
-    }
-
-    .container .cover img {
-        position: absolute;
-        height: 100%;
-        width: 100%;
-        object-fit: cover;
-        z-index: 10;
-    }
-
-    .container .cover .text {
-        position: absolute;
-        z-index: 10;
-        height: 100%;
-        width: 100%;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-    }
-
-    .container .cover .text::before {
-        content: '';
-        position: absolute;
-        height: 100%;
-        width: 100%;
-        opacity: 0.5;
-        background: #008000;
-    }
-
-    .cover .text .text-1,
-    .cover .text .text-2 {
-        z-index: 20;
-        font-size: 26px;
-        font-weight: 600;
-        color: #fff;
-        text-align: center;
-    }
-
-    .cover .text .text-2 {
-        font-size: 15px;
-        font-weight: 500;
-    }
-
-    .container .forms {
-        height: 100%;
-        width: 100%;
-        background: #fff;
-    }
-
-    .container .form-content {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-    }
-
-    .form-content .login-form,
-    .form-content .signup-form {
-        width: calc(100% / 2 - 25px);
-    }
-
-    .forms .form-content .title {
-        position: relative;
-        font-size: 24px;
-        font-weight: 500;
-        color: #333;
-    }
-
-    .forms .form-content .title:before {
-        content: '';
-        position: absolute;
-        left: 0;
-        bottom: 0;
-        height: 3px;
-        width: 25px;
-        background: #008000;
-    }
-
-    .forms .signup-form .title:before {
-        width: 20px;
-    }
-
-    .forms .form-content .input-boxes {
-        margin-top: 30px;
-    }
-
-    .forms .form-content .input-box {
-        display: flex;
-        align-items: center;
-        height: 50px;
-        width: 100%;
-        margin: 10px 0;
-        position: relative;
-    }
-
-    .form-content .input-box input {
-        height: 100%;
-        width: 100%;
-        outline: none;
-        border: none;
-        padding: 0 30px;
-        font-size: 16px;
-        font-weight: 500;
-        border-bottom: 2px solid rgba(0, 0, 0, 0.2);
-        transition: all 0.3s ease;
-    }
-
-    .form-content .input-box input:focus,
-    .form-content .input-box input:valid {
-        border-color: #008000;
-    }
-
-    .form-content .input-box i {
-        position: absolute;
-        color: #008000;
-        font-size: 17px;
-    }
-
-    .forms .form-content .text {
-        font-size: 14px;
-        font-weight: 500;
-        color: #333;
-    }
-
-    .forms .form-content .text a {
-        text-decoration: none;
-    }
-
-    .forms .form-content .text a:hover {
-        text-decoration: underline;
-    }
-
-    .forms .form-content .button {
-        color: #fff;
-        margin-top: 40px;
-    }
-
-    .forms .form-content .button input {
-        color: #fff;
-        background: #008000;
-        border-radius: 6px;
-        padding: 0;
-        cursor: pointer;
-        transition: all 0.4s ease;
-    }
-
-    .forms .form-content .button input:hover {
-        background: #008000;
-    }
-
-    .forms .form-content label {
-        color: #008000;
-        cursor: pointer;
-    }
-
-    .forms .form-content label:hover {
-        text-decoration: underline;
-    }
-
-    .forms .form-content .login-text,
-    .forms .form-content .sign-up-text {
-        text-align: center;
-        margin-top: 25px;
-    }
-
-    .container #flip {
-        display: none;
-    }
-
-    @media (max-width: 730px) {
-        .container .cover {
-            display: none;
+    <title>Login - Municipal Committee Sehwan</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+    <style>
+        :root {
+            --primary: #044b25;
+            --accent: #dca725;
+            --white: #ffffff;
+            --glass-bg: rgba(255, 255, 255, 0.08);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --input-bg: rgba(255, 255, 255, 0.1);
         }
 
-        .form-content .login-form,
-        .form-content .signup-form {
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        body {
+            background-color: var(--primary);
+            background-image: 
+                radial-gradient(at 0% 0%, #0d7a40 0px, transparent 50%),
+                radial-gradient(at 100% 100%, #153b24 0px, transparent 50%),
+                radial-gradient(at 100% 0%, #dca72540 0px, transparent 50%);
+            background-attachment: fixed;
+            color: var(--white);
+            height: 100vh;
+            width: 100vw;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            z-index: 0;
+            animation: float 12s infinite alternate ease-in-out;
+        }
+
+        .orb-1 {
+            width: 400px;
+            height: 400px;
+            background: rgba(220, 167, 37, 0.4);
+            top: -100px;
+            left: -100px;
+        }
+
+        .orb-2 {
+            width: 500px;
+            height: 500px;
+            background: rgba(13, 122, 64, 0.6);
+            bottom: -200px;
+            right: -100px;
+            animation-delay: -5s;
+        }
+
+        @keyframes float {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(30px, -50px) scale(1.1); }
+        }
+
+        .login-card {
+            position: relative;
+            z-index: 10;
+            width: 90%;
+            max-width: 450px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 3rem 2.5rem;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3), inset 0 0 0 1px rgba(255,255,255,0.1);
+            animation: fadeIn 0.8s ease-out;
+            text-align: center;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .logo-container {
+            margin-bottom: 1.5rem;
+            display: inline-block;
+        }
+
+        .logo-img {
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            object-fit: contain;
+            background: white;
+            padding: 2px;
+            border: 2px solid var(--accent);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            color: #fff;
+            letter-spacing: 0.5px;
+        }
+
+        .subtitle {
+            font-size: 0.95rem;
+            color: rgba(255,255,255,0.7);
+            margin-bottom: 2rem;
+        }
+
+        .input-group {
+            position: relative;
+            margin-bottom: 1.5rem;
+            text-align: left;
+        }
+
+        .input-group i {
+            position: absolute;
+            left: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: rgba(255,255,255,0.6);
+            font-size: 1.1rem;
+            transition: color 0.3s ease;
+            z-index: 2;
+        }
+
+        .input-field {
             width: 100%;
+            background: var(--input-bg);
+            border: 1px solid rgba(255,255,255,0.15);
+            padding: 14px 15px 14px 45px;
+            border-radius: 12px;
+            color: #fff;
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.3s ease;
+            position: relative;
+            z-index: 1;
         }
 
-        .form-content .signup-form {
-            display: none;
+        .input-field::placeholder {
+            color: rgba(255,255,255,0.5);
         }
 
-        .container #flip:checked~.forms .signup-form {
-            display: block;
+        .input-field:focus {
+            border-color: var(--accent);
+            background: rgba(255,255,255,0.15);
+            box-shadow: 0 0 0 4px rgba(220, 167, 37, 0.1);
         }
 
-        .container #flip:checked~.forms .login-form {
-            display: none;
+        /* Use + or ~ depending on DOM structure to color the icon */
+        .input-field:focus ~ i, .input-field:valid ~ i {
+            color: var(--accent);
         }
-    }
 
-    .alert {
-        position: relative;
-        padding: 0.75rem 1.25rem;
-        border: 1px solid transparent;
-        border-radius: 0.25rem;
-        margin: 10px 0;
-    }
+        .submit-btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, var(--accent) 0%, #b8860b 100%);
+            color: #fff;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 0 8px 20px rgba(220, 167, 37, 0.3);
+            margin-top: 1rem;
+        }
 
-    .alert-danger {
-        color: #721c24;
-        background-color: #f8d7da;
-        border-color: #f5c6cb;
-    }
-</style>
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 25px rgba(220, 167, 37, 0.5);
+            background: linear-gradient(135deg, #e5b93d 0%, #c4920c 100%);
+        }
 
+        .alert-danger {
+            background: rgba(220, 53, 69, 0.2);
+            border: 1px solid rgba(220, 53, 69, 0.5);
+            color: #ffb3b8;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+            font-size: 0.9rem;
+            text-align: left;
+        }
+
+        .alert-danger p {
+            margin: 2px 0;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 1.5rem;
+            color: rgba(255,255,255,0.6);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.3s ease;
+        }
+
+        .back-link:hover {
+            color: var(--accent);
+        }
+
+        @media (max-width: 480px) {
+            .login-card { padding: 2.5rem 1.5rem; }
+            .title { font-size: 1.5rem; }
+        }
+    </style>
+</head>
 <body>
-    <div class="container">
-        <input type="checkbox" id="flip">
-        <div class="cover">
-            <div class="front">
-                <img src="{{ asset('admin/images/helpline.png') }}" alt="">
-                <!-- <div class="text">
-                    <span class="text-1">Welcome To ICT Agricultural <br> </span>
-                    <span class="text-2">Let's get connected</span>
-                </div> -->
-            </div>
-        </div>
-        <div class="forms">
-            <div class="form-content">
-                <div class="login-form">
-                    <div class="title">Login</div>
-                    <form method="POST" action="{{ route('login') }}">
-                        @csrf
-                        @if ($errors->any())
-                        <div class="alert alert-danger mt-2">
-                            @foreach ($errors->all() as $error)
-                            <p>{{ $error }}</p>
-                            @endforeach
-                        </div>
-                        @endif
-                        <div class="input-boxes">
-                            <div class="input-box">
-                                <i class="fas fa-envelope"></i>
-                                <x-input-label for="email" />
-                                <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email')" placeholder="Email" required autofocus autocomplete="username" />
-                            </div>
-                            <div class="input-box">
-                                <i class="fas fa-lock"></i>
-                                <x-input-label for="password" />
-                                <x-text-input id="password" class="block mt-1 w-full" type="password" name="password" placeholder="Password" required autocomplete="current-password" />
-                            </div>
-                            <div class="button input-box">
-                                <input type="Submit" value="Login">
-                            </div>
-                        </div>
-                    </form>
-                </div>
 
-            </div>
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+
+    <div class="login-card">
+        <div class="logo-container">
+            <img src="{{ asset('logo.jpeg') }}" alt="Logo" class="logo-img">
         </div>
+        
+        <h1 class="title">Welcome Back</h1>
+        <p class="subtitle">Secure Login to CMS Portal</p>
+
+        <form method="POST" action="{{ route('login') }}">
+            @csrf
+            
+            @if ($errors->any())
+            <div class="alert-danger">
+                @foreach ($errors->all() as $error)
+                <p><i class="fas fa-exclamation-circle"></i> {{ $error }}</p>
+                @endforeach
+            </div>
+            @endif
+
+            <div class="input-group">
+                <input id="email" type="email" class="input-field" name="email" value="{{ old('email') }}" placeholder="Email Address" required autofocus>
+                <i class="fas fa-envelope"></i>
+            </div>
+            
+            <div class="input-group">
+                <input id="password" type="password" class="input-field" name="password" placeholder="Password" required>
+                <i class="fas fa-lock"></i>
+            </div>
+
+            <button type="submit" class="submit-btn">
+                Log In
+            </button>
+        </form>
+
+        <a href="{{ url('/') }}" class="back-link"><i class="fas fa-arrow-left"></i> Back to Home</a>
     </div>
-</body>
 
+</body>
 </html>

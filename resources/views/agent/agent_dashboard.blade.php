@@ -104,72 +104,79 @@
                 </div>
 
                 <div class="col-md-4 mb-4">
-                    <div class="dashboard-card">
-                        <div class="dashboard-icon bg-primary-custom">
-                            <i class="fas fa-comments"></i>
+                    <a href="{{ route('extension-complaints') }}" style="text-decoration: none!important;" class="text-dark">
+                        <div class="dashboard-card">
+                            <div class="dashboard-icon bg-primary-custom">
+                                <i class="fas fa-comments"></i>
+                            </div>
+                            <div>
+                                <h5>Extension Complaints</h5>
+                                <h3>{{ $extensionCount }}</h3>
+                            </div>
                         </div>
-                        <div>
-                            <h5>Extension Complaints</h5>
-                            <h3>{{ $extensionCount }}</h3>
-                        </div>
-                    </div>
+                    </a>
                 </div>
 
                 <div class="col-md-4 mb-4">
-                    <div class="dashboard-card">
-                        <div class="dashboard-icon bg-warning-custom">
-                            <i class="fas fa-user-check"></i>
+                    <a href="{{ route('bhc-registration-inquiry') }}" style="text-decoration: none!important;" class="text-dark">
+                        <div class="dashboard-card">
+                            <div class="dashboard-icon bg-warning-custom">
+                                <i class="fas fa-user-check"></i>
+                            </div>
+                            <div>
+                                <h5>Registration Inquiries</h5>
+                                <h3>{{ $regInquiryCount }}</h3>
+                            </div>
                         </div>
-                        <div>
-                            <h5>Registration Inquiries</h5>
-                            <h3>{{ $regInquiryCount }}</h3>
-                        </div>
-                    </div>
+                    </a>
                 </div>
             </div>
-
-
-
 
             <!-- Second Row -->
             <div class="row">
                 <!-- Pending Complaints -->
                 <div class="col-md-4 mb-4">
-                    <div class="dashboard-card">
-                        <div class="dashboard-icon bg-secondary">
-                            <i class="fas fa-hourglass-half"></i>
+                    <a href="{{ route('bhc-complaints', ['status' => 'pending']) }}" style="text-decoration: none!important;" class="text-dark">
+                        <div class="dashboard-card">
+                            <div class="dashboard-icon bg-secondary">
+                                <i class="fas fa-hourglass-half"></i>
+                            </div>
+                            <div>
+                                <h5>Pending Complaints</h5>
+                                <h3 class="text-dark">{{ $pendingCount }}</h3>
+                            </div>
                         </div>
-                        <div>
-                            <h5>Pending Complaints</h5>
-                            <h3 class="text-dark">{{ $pendingCount }}</h3>
-                        </div>
-                    </div>
+                    </a>
                 </div>
 
                 <!-- Resolved Complaints -->
                 <div class="col-md-4 mb-4">
-                    <div class="dashboard-card">
-                        <div class="dashboard-icon bg-success">
-                            <i class="fas fa-check-circle"></i>
+                    <a href="{{ route('bhc-complaints', ['status' => 'resolved']) }}" style="text-decoration: none!important;" class="text-dark">
+                        <div class="dashboard-card">
+                            <div class="dashboard-icon bg-success">
+                                <i class="fas fa-check-circle"></i>
+                            </div>
+                            <div>
+                                <h5>Resolved Complaints</h5>
+                                <h3 class="text-dark">{{ $resolvedCount }}</h3>
+                            </div>
                         </div>
-                        <div>
-                            <h5>Resolved Complaints</h5>
-                            <h3 class="text-dark">{{ $resolvedCount }}</h3>
-                        </div>
-                    </div>
+                    </a>
                 </div>
 
                 <!-- Unresolved Complaints -->
                 <div class="col-md-4 mb-4">
-                    <div class="dashboard-card">
-                        <div class="dashboard-icon bg-danger">
-                            <i class="fas fa-times-circle"></i>
+                    <a href="{{ route('bhc-complaints', ['status' => 'unresolved']) }}" style="text-decoration: none!important;" class="text-dark">
+                        <div class="dashboard-card">
+                            <div class="dashboard-icon bg-danger">
+                                <i class="fas fa-times-circle"></i>
+                            </div>
+                            <div>
+                                <h5>Rejected Complaints</h5>
+                                <h3 class="text-dark">{{ $unresolvedCount }}</h3>
+                            </div>
                         </div>
-                        <div>
-                            <h5>Unresolved Complaints</h5>
-                            <h3 class="text-dark">{{ $unresolvedCount }}</h3>
-                        </div>
-                    </div>
+                    </a>
                 </div>
             </div>
 

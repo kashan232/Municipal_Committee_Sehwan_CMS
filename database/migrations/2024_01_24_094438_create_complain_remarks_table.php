@@ -13,9 +13,12 @@ return new class extends Migration
     {
         Schema::create('complain_remarks', function (Blueprint $table) {
             $table->id();
+            $table->integer('complain_id')->nullable();
+            $table->text('complain_cnic')->nullable();
+            $table->text('remark')->nullable();
+            $table->text('status')->nullable();
             $table->timestamps();
             $table->softDeletes();
-
         });
     }
 

@@ -13,9 +13,10 @@ return new class extends Migration
     {
         Schema::create('tehsils', function (Blueprint $table) {
             $table->id();
+            $table->text('district_id')->nullable();
+            $table->text('tehsil_name')->nullable();
             $table->timestamps();
             $table->softDeletes();
-
         });
     }
 

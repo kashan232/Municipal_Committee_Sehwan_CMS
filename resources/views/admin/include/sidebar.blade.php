@@ -61,6 +61,7 @@
                 <ul aria-expanded="false">
                     <li><a href="{{ route('bhc-complaints') }}">BHC Complaints</a></li>
                     <li><a href="{{ route('extension-complaints') }}">Extension Complaints</a></li>
+                    <li><a href="{{ route('bhc-registration-inquiry') }}">BHC Registration Inquiry</a></li>
                 </ul>
             </li>
             <li>

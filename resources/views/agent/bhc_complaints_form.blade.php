@@ -91,7 +91,10 @@
                                             <label class="form-label fw-bold">Contact Number</label>
                                             <input type="number" name="contact_number" class="form-control" required>
                                         </div>
-
+                                        <div class="mb-3">
+                                            <label class="form-label fw-bold">CNIC</label>
+                                            <input type="number" name="cnic" class="form-control" required>
+                                        </div>
                                         <div class="mb-3">
                                             <label class="form-label fw-bold">District</label>
                                             <select class="form-control" name="district" id="districtSelect" required>

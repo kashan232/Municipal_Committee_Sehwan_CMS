@@ -21,6 +21,7 @@
 												<th>ID</th>
 												<th>Agent</th>
 												<th>Contact</th>
+												<th>CNIC</th>
 												<th>Name</th>
 												<th>District</th>
 											</tr>
@@ -31,6 +32,7 @@
 												<td>{{ $quires->id }}</td>
 												<td>{{ $quires->agent->name ?? 'N/A' }}</td>
 												<td>{{ $quires->contact_number }}</td>	
+												<td>{{ $quires->cnic }}</td>	
 												<td>{{ $quires->name }}</td>	
 												<td>{{ $quires->district }}</td>
 											</tr>

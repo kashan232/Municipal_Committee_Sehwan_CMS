@@ -13,9 +13,10 @@ return new class extends Migration
     {
         Schema::create('districts', function (Blueprint $table) {
             $table->id();
+            $table->text('district_name')->nullable();
+            $table->text('coordinates')->nullable();
             $table->timestamps();
             $table->softDeletes();
-
         });
     }
 

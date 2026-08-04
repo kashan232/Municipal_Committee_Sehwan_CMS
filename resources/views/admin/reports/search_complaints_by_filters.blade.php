@@ -54,16 +54,24 @@
             <div class="row">
                 <div class="col-12">
                     <div class="card">
-                        <div class="card-header">
-                            <h4 class="card-title">All Complaints</h4>
-                            <a href="{{ route('Reporting-by-filters') }}" class="btn btn-primary">Back</a>
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h4 class="card-title mb-0">All Complaints</h4>
+                            <div>
+                                <a href="{{ url()->previous() }}" class="btn btn-sm btn-primary me-2">
+                                    Back
+                                </a>
+                                <button type="button" id="btnExportCsv" class="btn btn-sm btn-danger">
+                                    Export CSV
+                                </button>
+                            </div>
                         </div>
+
                         <div class="card-body">
                             <div class="table-responsive">
                                 {{-- BHC Complaints --}}
                                 @if($bhcComplaints->count())
                                 <h5 class="text-success">📌 BHC Complaints</h5>
-                                <table class="table table-bordered mb-4">
+                                <table class="table table-bordered mb-4" id="bhcReport">
                                     <thead>
                                         <tr>
                                             <th>Agent</th>
@@ -139,7 +147,7 @@
                                 {{-- Extension Complaints --}}
                                 @if($extensionComplaints->count())
                                 <h5 class="text-primary">📌 Extension Complaints</h5>
-                                <table class="table table-bordered">
+                                <table class="table table-bordered" id="extensionReport">
                                     <thead>
                                         <tr>
                                             <th>Agent</th>
@@ -233,6 +241,61 @@
                 'csvHtml5',
                 'pdfHtml5'
             ]
+        });
+    });
+
+
+    $(document).ready(function() {
+        $(document).on('click', '#btnExportCsv', function() {
+            let csv = [];
+
+            function processTable(tableId, sectionTitle) {
+                // add section title
+                csv.push(sectionTitle);
+                $("#" + tableId + " tr").each(function() {
+                    let row = [];
+                    $(this).find('th,td').each(function() {
+                        let cellHtml = $(this).html();
+
+                        // <br> ko "|" ya comma se replace kardo
+                        let cellText = cellHtml
+                            .replace(/<br\s*\/?>/gi, " | ")
+                            .replace(/&nbsp;/gi, " ")
+                            .replace(/<[^>]*>/g, "")
+                            .trim();
+
+                        row.push('"' + cellText.replace(/"/g, '""') + '"');
+                    });
+                    csv.push(row.join(","));
+                });
+                csv.push(""); // empty line between sections
+            }
+
+            // ✅ pehle BHC Complaints
+            if ($("#bhcReport").length) {
+                processTable("bhcReport", "BHC Complaints");
+            }
+
+            // ✅ fir Extension Complaints
+            if ($("#extensionReport").length) {
+                processTable("extensionReport", "Extension Complaints");
+            }
+
+            // ✅ final CSV generate
+            let csvString = csv.join("\n");
+            let blob = new Blob([csvString], {
+                type: 'text/csv;charset=utf-8;'
+            });
+
+            let link = document.createElement("a");
+            if (link.download !== undefined) {
+                let url = URL.createObjectURL(blob);
+                link.setAttribute("href", url);
+                link.setAttribute("download", "Complaints_Report.csv");
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            }
         });
     });
 </script>

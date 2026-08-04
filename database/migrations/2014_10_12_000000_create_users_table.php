@@ -15,9 +15,12 @@ return new class extends Migration
             $table->id();
             $table->string('name');
             $table->string('email')->unique();
+            $table->text('district')->nullable();
+            $table->text('cellphone')->nullable();
+            $table->text('cnic')->nullable();
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
-            $table->string('usertype')->default('admin');
+            $table->text('usertype');
             $table->rememberToken();
             $table->timestamps();
         });

@@ -117,18 +117,40 @@ class ComplaintController extends Controller
                 $agents = User::where('usertype', 'Agent')->get();
 
                 $agentCount = $agents->count();
-                $bhcTotal = BhcComplain::whereNull('deleted_at')->count();
-                $extTotal = ExtensionComplaint::whereNull('deleted_at')->count();
+                // Total BHC counts
+                $bhcCount      = BhcComplain::count();
+                $bhcPending    = BhcComplain::where('complain_status', 'pending')->count();
+                $bhcResolved   = BhcComplain::where('complain_status', 'resolved')->count();
+                $bhcUnresolved = BhcComplain::where('complain_status', 'unresolved')->count();
 
-                $bhcByDistrict = BhcComplain::select('district', DB::raw('count(*) as total'))
-                    ->whereNull('deleted_at')
+                // map to the blade variable names you used
+                $pendingCount  = $bhcPending;
+                $resolvedCount = $bhcResolved;
+                $unresolvedCount = $bhcUnresolved;
+
+                // Extension Complaints
+                $extensionCount = ExtensionComplaint::count();
+
+                // Registration Inquiries
+                $regInquiryCount = RegistrationInquiry::count();
+
+                // District-wise counts with status split
+                $bhcByDistrict = BhcComplain::select(
+                        'district',
+                        DB::raw("COUNT(*) as total_count"),
+                        DB::raw("SUM(CASE WHEN complain_status = 'pending' THEN 1 ELSE 0 END) as pending_count"),
+                        DB::raw("SUM(CASE WHEN complain_status = 'resolved' THEN 1 ELSE 0 END) as resolved_count"),
+                        DB::raw("SUM(CASE WHEN complain_status = 'unresolved' THEN 1 ELSE 0 END) as unresolved_count")
+                    )
                     ->groupBy('district')
                     ->get();
+
 
                 $extByDistrict = ExtensionComplaint::select('district', DB::raw('count(*) as total'))
-                    ->whereNull('deleted_at')
                     ->groupBy('district')
                     ->get();
+
+                
 
                 $agentPerformance = $agents->map(function ($agent) {
                     return [
@@ -141,11 +163,15 @@ class ComplaintController extends Controller
 
                 return view('admin.dg_dashboard', [
                     'agentCount' => $agentCount,
-                    'bhcTotal' => $bhcTotal,
-                    'extTotal' => $extTotal,
+                    'bhcTotal' => $bhcCount,
+                    'extTotal' => $extensionCount,
                     'agentPerformance' => $agentPerformance,
                     'bhcByDistrict' => $bhcByDistrict,
-                    'extByDistrict' => $extByDistrict
+                    'extByDistrict' => $extByDistrict,
+                    'regInquiryCount' => $regInquiryCount,
+                    'pendingCount' => $pendingCount,
+                    'resolvedCount' => $resolvedCount,
+                    'unresolvedCount' => $unresolvedCount,
                 ]);
             } else if ($usertype == 'DD') {
                 $authUser     = Auth::user();
@@ -348,7 +374,12 @@ class ComplaintController extends Controller
 
     public function Reporting_by_date()
     {
-        return view('admin.reports.Reporting_by_date');
+        $user = Auth::user();
+
+        return view('admin.reports.Reporting_by_date', [
+            'authUserType' => $user->usertype,
+            'authDistrict' => $user->district,
+        ]);
     }
 
     public function Reporting_by_filters()
@@ -382,36 +413,60 @@ class ComplaintController extends Controller
 
     public function search_complaints_by_date(Request $request)
     {
+        // dd($request);
         $startDate = $request->input('startDate');
         $endDate = $request->input('endDate') . ' 23:59:59';
-
+        $districts = $request->input('district', []);
+        $statuses = $request->input('status', []);
+        $user = Auth::user();
         $bhcComplaints = collect();
         $extensionComplaints = collect();
 
-        $user = Auth::user();
-
-        // BHC Complaint Search
+        // ----------------- BHC Complaint Search -----------------
         if ($request->has('bhc_complaint')) {
             $query = BhcComplain::with('agent')
                 ->whereBetween('created_at', [$startDate, $endDate]);
-
+            // Agent specific
             if ($user->usertype === 'Agent') {
                 $query->where('Agent_id', $user->id);
-            } elseif ($user->usertype === 'DD') {
+            }
+
+            // DD specific
+            if ($user->usertype === 'DD') {
                 $query->where('district', $user->district);
+            }
+
+            // District filter (apply only if not "all")
+            if (!in_array('all', $districts) && !empty($districts)) {
+                $query->whereIn('district', $districts);
+            }
+
+            // Status filter
+            if (!empty($statuses)) {
+                $query->whereIn('complain_status', $statuses);
             }
 
             $bhcComplaints = $query->get();
         }
 
-        // Extension Complaint Search
+        // ----------------- Extension Complaint Search -----------------
         if ($request->has('extension_complaint')) {
             $query = ExtensionComplaint::whereBetween('created_at', [$startDate, $endDate]);
 
             if ($user->usertype === 'Agent') {
                 $query->where('Agent_id', $user->id);
-            } elseif ($user->usertype === 'DD') {
+            }
+
+            if ($user->usertype === 'DD') {
                 $query->where('district', $user->district);
+            }
+
+            if (!in_array('all', $districts) && !empty($districts)) {
+                $query->whereIn('district', $districts);
+            }
+
+            if (!empty($statuses)) {
+                $query->whereIn('complain_status', $statuses);
             }
 
             $extensionComplaints = $query->get();
@@ -419,6 +474,11 @@ class ComplaintController extends Controller
 
         return view('admin.reports.search_complaints_by_date', compact('bhcComplaints', 'extensionComplaints'));
     }
+
+
+
+
+
 
 
 
