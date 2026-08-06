@@ -1,4 +1,4 @@
-@include('admin.include.main_header')
+@include('include.main_header')
 
 <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.13.7/css/jquery.dataTables.min.css">
 <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/buttons/2.4.2/css/buttons.dataTables.min.css">
@@ -10,7 +10,7 @@
 	<!--**********************************
             Nav header start
         ***********************************-->
-	@include('admin.include.header')
+	@include('include.header')
 	<!--**********************************
             Nav header end
         ***********************************-->
@@ -18,7 +18,7 @@
 	<!--**********************************
             Header start
         ***********************************-->
-	@include('admin.include.navbar')
+	@include('include.navbar')
 	<!--**********************************
             Header end ti-comment-alt
         ***********************************-->
@@ -26,7 +26,7 @@
 	<!--**********************************
             Sidebar start
         ***********************************-->
-	@include('admin.include.sidebar')
+	@include('include.sidebar')
 
 	<!--**********************************
             Sidebar end
@@ -85,7 +85,7 @@
 	<!--**********************************
             Footer start
         ***********************************-->
-	@include('admin.include.powerd_by')
+	@include('include.powerd_by')
 	<!--**********************************
             Footer end
         ***********************************-->
@@ -107,7 +107,7 @@
 <!--**********************************
         Scripts
     ***********************************-->
-@include('admin.include.footer_links')
+@include('include.footer_links')
 
 
 </body>

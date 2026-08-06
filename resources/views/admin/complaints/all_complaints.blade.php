@@ -1,4 +1,4 @@
-	@include('admin.include.main_header')
+	@include('include.main_header')
 	<style>
 		.bottom--impo th {
 			padding-right: 28px !important;
@@ -30,9 +30,9 @@
 		}
 	</style>
 	<div id="main-wrapper">
-		@include('admin.include.header')
-		@include('admin.include.navbar')
-		@include('admin.include.sidebar')
+		@include('include.header')
+		@include('include.navbar')
+		@include('include.sidebar')
 		<div class="content-body">
 			<div class="container-fluid">
 				<div class="row">
@@ -112,9 +112,9 @@
 				</div>
 			</div>
 		</div>
-		@include('admin.include.powerd_by')
+		@include('include.powerd_by')
 	</div>
-	@include('admin.include.footer_links')
+	@include('include.footer_links')
 	</body>
 
 	</html>

@@ -1,4 +1,4 @@
-@include('admin.include.main_header')
+@include('include.main_header')
 <style>
     .bottom--impo th
     {
@@ -38,7 +38,7 @@
 		<!--**********************************
             Nav header start
         ***********************************-->
-		@include('admin.include.header')
+		@include('include.header')
 		<!--**********************************
             Nav header end
         ***********************************-->
@@ -46,7 +46,7 @@
 		<!--**********************************
             Header start
         ***********************************-->
-		@include('admin.include.navbar')
+		@include('include.navbar')
 
 		<!--**********************************
             Header end ti-comment-alt
@@ -55,7 +55,7 @@
 		<!--**********************************
             Sidebar start
         ***********************************-->
-		@include('admin.include.sidebar')
+		@include('include.sidebar')
 		<!--**********************************
             Sidebar end
         ***********************************-->
@@ -134,7 +134,7 @@
 			<!--**********************************
             Footer start
         ***********************************-->
-		@include('admin.include.powerd_by')
+		@include('include.powerd_by')
 			<!--**********************************
             Footer end
         ***********************************-->
@@ -157,7 +157,7 @@
         Scripts
     ***********************************-->
 		<!-- Required script -->
-		@include('admin.include.footer_links')
+		@include('include.footer_links')
 
 
 

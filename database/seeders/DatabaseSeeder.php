@@ -16,6 +16,7 @@ class DatabaseSeeder extends Seeder
             UserSeeder::class,
             DistrictSeeder::class,
             TehsilSeeder::class,
+            RolePermissionSeeder::class,
         ]);
     }
 }

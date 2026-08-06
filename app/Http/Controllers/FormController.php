@@ -10,12 +10,6 @@ use Illuminate\Http\Request;
 class FormController extends Controller
 {
 
-    public function complaints_extension()
-    {
-
-        $Districts = District::all();
-        return view('admin.form.complaints_extension', compact('Districts'));
-    }
 
     public function complaints_bhc()
     {

@@ -1,8 +1,8 @@
-@include('admin.include.main_header')
+@include('include.main_header')
 <div id="main-wrapper">
-    @include('admin.include.header')
-    @include('admin.include.navbar')
-    @include('admin.include.sidebar')
+    @include('include.header')
+    @include('include.navbar')
+    @include('include.sidebar')
     <div class="content-body">
         <div class="container-fluid">
             <div class="row">
@@ -25,7 +25,7 @@
                                     <label class="font-weight-bold">Complaint Type:</label><br>
                                     <div class="form-check form-check-inline">
                                         <input class="form-check-input" type="checkbox" name="bhc_complaint" id="bhc_complaint" value="1">
-                                        <label class="form-check-label" for="bhc_complaint">BHC Complaint</label>
+                                        <label class="form-check-label" for="bhc_complaint">Complaint</label>
                                     </div>
                                     <div class="form-check form-check-inline">
                                         <input class="form-check-input" type="checkbox" name="extension_complaint" id="extension_complaint" value="1">
@@ -42,9 +42,9 @@
             </div>
         </div>
     </div>
-    @include('admin.include.powerd_by')
+    @include('include.powerd_by')
 </div>
-@include('admin.include.footer_links')
+@include('include.footer_links')
 
 <script>
     document.addEventListener("DOMContentLoaded", function() {

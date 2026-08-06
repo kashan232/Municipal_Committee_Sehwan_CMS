@@ -1,4 +1,4 @@
-@include('admin.include.main_header')
+@include('include.main_header')
 <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.13.7/css/jquery.dataTables.min.css">
 <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/buttons/2.4.2/css/buttons.dataTables.min.css">
 <style>
@@ -46,9 +46,9 @@
 </style>
 
 <div id="main-wrapper">
-    @include('admin.include.header')
-    @include('admin.include.navbar')
-    @include('admin.include.sidebar')
+    @include('include.header')
+    @include('include.navbar')
+    @include('include.sidebar')
     <div class="content-body">
         <div class="container-fluid">
             <div class="row">
@@ -68,9 +68,9 @@
 
                         <div class="card-body">
                             <div class="table-responsive">
-                                {{-- BHC Complaints --}}
+                                {{-- Complaints --}}
                                 @if($bhcComplaints->count())
-                                <h5 class="text-success">📌 BHC Complaints</h5>
+                                <h5 class="text-success">📌 Complaints</h5>
                                 <table class="table table-bordered mb-4" id="bhcReport">
                                     <thead>
                                         <tr>
@@ -223,7 +223,7 @@
         </div>
     </div>
 </div>
-@include('admin.include.footer_links')
+@include('include.footer_links')
 <script src="https://code.jquery.com/jquery-3.7.0.js"></script>
 <script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
 <script src="https://cdn.datatables.net/buttons/2.4.2/js/dataTables.buttons.min.js"></script>
@@ -271,9 +271,9 @@
                 csv.push(""); // empty line between sections
             }
 
-            // ✅ pehle BHC Complaints
+            // ✅ pehle Complaints
             if ($("#bhcReport").length) {
-                processTable("bhcReport", "BHC Complaints");
+                processTable("bhcReport", "Complaints");
             }
 
             // ✅ fir Extension Complaints

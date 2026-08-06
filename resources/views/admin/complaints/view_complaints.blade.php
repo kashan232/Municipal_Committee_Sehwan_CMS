@@ -1,4 +1,4 @@
-@include('admin.include.main_header')
+@include('include.main_header')
 <meta name="csrf-token" content="{{ csrf_token() }}">
 <!-- Modal -->
 <div class="modal fade" id="exampleModalCenter" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
@@ -52,9 +52,9 @@
 	</div>
 </div>
 <div id="main-wrapper">
-	@include('admin.include.header')
-	@include('admin.include.navbar')
-	@include('admin.include.sidebar')
+	@include('include.header')
+	@include('include.navbar')
+	@include('include.sidebar')
 	<div class="content-body" id="pdfContent">
 		<div class="container-fluid">
 			<div class="row">
@@ -171,9 +171,9 @@
 			</div>
 		</div>
 	</div>
-	@include('admin.include.powerd_by')
+	@include('include.powerd_by')
 </div>
-@include('admin.include.footer_links')
+@include('include.footer_links')
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.9.2/html2pdf.bundle.min.js"></script>
 <script>
 	$(document).ready(function() {

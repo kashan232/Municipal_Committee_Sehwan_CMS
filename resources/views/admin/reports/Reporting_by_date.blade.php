@@ -1,4 +1,4 @@
-@include('admin.include.main_header')
+@include('include.main_header')
 <!-- Select2 CSS (place after Bootstrap CSS) -->
 <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
 <!-- Optional: select2 minimal theme to better match Bootstrap -->
@@ -50,9 +50,9 @@
 <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.13.7/css/jquery.dataTables.min.css">
 <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/buttons/2.4.2/css/buttons.dataTables.min.css">
 <div id="main-wrapper">
-	@include('admin.include.header')
-	@include('admin.include.navbar')
-	@include('admin.include.sidebar')
+	@include('include.header')
+	@include('include.navbar')
+	@include('include.sidebar')
 	<div class="content-body">
 		<!-- row -->
 		<div class="container-fluid">
@@ -90,7 +90,7 @@
 									<label class="font-weight-bold">Complaint Types:</label><br>
 									<div class="form-check form-check-inline">
 										<input class="form-check-input" type="checkbox" name="bhc_complaint" value="1" id="bhc_complaint">
-										<label class="form-check-label" for="bhc_complaint">BHC Complaints</label>
+										<label class="form-check-label" for="bhc_complaint">Complaints</label>
 									</div>
 									<div class="form-check form-check-inline">
 										<input class="form-check-input" type="checkbox" name="extension_complaint" value="1" id="extension_complaint">
@@ -127,9 +127,9 @@
 			</div>
 		</div>
 	</div>
-	@include('admin.include.powerd_by')
+	@include('include.powerd_by')
 </div>
-@include('admin.include.footer_links')
+@include('include.footer_links')
 <!-- Select2 JS -->
 <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
 

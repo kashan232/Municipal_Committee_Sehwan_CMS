@@ -1,385 +1,305 @@
-@include('admin.include.main_header')
-<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
-<style>
-    #map {
-        width: 100%;
-        height: 400px;
-    }
+@include('include.main_header')
 
-    .list-group-item {
-        padding: 5px 8px !important;
-    }
 
-    .dashboard-card {
-        border: none;
-        border-radius: 20px;
-        padding: 20px;
-        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
-        transition: all 0.3s ease-in-out;
-        background: #fff;
-        margin: 10px 0;
-    }
-
-    .dashboard-card:hover {
-        transform: translateY(-5px);
-        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
-    }
-
-    .dashboard-icon {
-        background: #f0f0f0;
-        color: #4ba064;
-        border-radius: 50%;
-        padding: 15px;
-        font-size: 24px;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        margin-right: 15px;
-    }
-
-    .dashboard-title {
-        margin: 0;
-        font-size: 16px;
-        color: #555;
-    }
-
-    .dashboard-value {
-        font-size: 24px;
-        font-weight: bold;
-        color: #333;
-    }
-
-    .dashboard-link {
-        text-decoration: none;
-    }
-
-    .card-header {
-        font-size: 16px;
-    }
-
-    .table th {
-        background-color: #f8f9fa;
-    }
-</style>
 
 <div id="main-wrapper">
-    @include('admin.include.header')
-    @include('admin.include.navbar')
-    @include('admin.include.sidebar')
+    @include('include.header')
+    @include('include.navbar')
+    @include('include.sidebar')
 
     <div class="content-body">
         <div class="container-fluid">
-            <div class="row">
-                <div class="col-md-12">
-                    <button type="button" class="btn btn-primary mb-3" data-bs-toggle="modal" data-bs-target="#recordRequestModal">
-                        Registration Inquiry
-                    </button>
+            
+            <div class="row justify-content-center">
+                <div class="col-12">
+                    
+                    <div class="header-banner">
+                        <i class="la la-edit" style="font-size: 50px; opacity: 0.8; margin-bottom: 10px;"></i>
+                        <h2 class="text-white fw-bold mb-2">Register a Complaint</h2>
+                        <p class="text-white-50">Please provide accurate details so our team can resolve the issue swiftly.</p>
+                    </div>
 
-                    <!-- Modal -->
-                    <div class="modal fade" id="recordRequestModal" tabindex="-1" aria-labelledby="recordRequestLabel" aria-hidden="true">
-                        <div class="modal-dialog">
-                            <form method="POST" action="{{ route('bhc.registration.inquiry.store') }}">
+                    <div class="card form-container-card position-relative" style="z-index: 10;">
+                        <div class="card-body p-0">
+                            
+                            <!-- Success Alert will be handled by SweetAlert -->
+                            @if ($errors->any())
+                                <div class="alert alert-danger rounded-3 mx-4 mt-4 shadow-sm">
+                                    <ul class="mb-0 ps-3">
+                                        @foreach ($errors->all() as $error)
+                                            <li>{{ $error }}</li>
+                                        @endforeach
+                                    </ul>
+                                </div>
+                            @endif
+
+                            <form action="{{ route('bhc.complains.store') }}" method="POST" enctype="multipart/form-data">
                                 @csrf
-                                <div class="modal-content">
-                                    <div class="modal-header">
-                                        <h5 class="modal-title" id="recordRequestLabel">Record Registration Inquiry</h5>
-                                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                
+                                <!-- Complainant Details -->
+                                <div class="form-section-card mx-2 mx-md-0">
+                                    <div class="form-section-title">
+                                        <i class="la la-user"></i> Complainant Details
                                     </div>
-
-                                    <div class="modal-body">
-                                        <div class="mb-3">
-                                            <label class="form-label fw-bold">Contact Number</label>
-                                            <input type="number" name="contact_number" class="form-control" required>
+                                    <div class="row">
+                                        <div class="col-md-6 mb-4">
+                                            <label class="form-label">Full Name <span class="text-danger">*</span></label>
+                                            <div class="input-icon-wrapper">
+                                                <i class="la la-user-circle"></i>
+                                                <input type="text" name="name" class="form-control" required placeholder="Enter full name">
+                                            </div>
                                         </div>
-                                        <div class="mb-3">
-                                            <label class="form-label fw-bold">CNIC</label>
-                                            <input type="number" name="cnic" class="form-control" required>
+                                        <div class="col-md-6 mb-4">
+                                            <label class="form-label">Father/Husband Name</label>
+                                            <div class="input-icon-wrapper">
+                                                <i class="la la-users"></i>
+                                                <input type="text" name="father_name" class="form-control" placeholder="Enter father/husband name">
+                                            </div>
                                         </div>
-                                        <div class="mb-3">
-                                            <label class="form-label fw-bold">District</label>
-                                            <select class="form-control" name="district" id="districtSelect" required>
-                                                <option value="">Select District</option>
-                                            </select>
+                                        <div class="col-md-6 mb-4">
+                                            <label class="form-label">CNIC Number</label>
+                                            <div class="input-icon-wrapper">
+                                                <i class="la la-id-card"></i>
+                                                <input type="text" name="cnic" id="cnic" class="form-control" placeholder="XXXXX-XXXXXXX-X" maxlength="15" pattern="^[0-9]{5}-[0-9]{7}-[0-9]{1}$">
+                                            </div>
                                         </div>
-
-                                        <div class="mb-3">
-                                            <label class="form-label fw-bold">Name</label>
-                                            <input type="text" name="name" class="form-control">
+                                        <div class="col-md-6 mb-4">
+                                            <label class="form-label">Phone Number <span class="text-danger">*</span></label>
+                                            <div class="input-icon-wrapper">
+                                                <i class="la la-phone"></i>
+                                                <input type="text" name="phone" id="phone" class="form-control" required placeholder="03XXXXXXXXX" maxlength="11" pattern="^03[0-9]{9}$" title="Phone number must start with 03 and have 11 digits">
+                                            </div>
                                         </div>
                                     </div>
+                                </div>
 
-                                    <div class="modal-footer">
-                                        <button type="submit" class="btn btn-success">Submit Request</button>
-                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                <!-- Location Details -->
+                                <div class="form-section-card mx-2 mx-md-0">
+                                    <div class="form-section-title">
+                                        <i class="la la-map-marker"></i> Location Details
                                     </div>
+                                    <div class="row">
+                                        <div class="col-md-4 mb-4">
+                                            <label class="form-label">District <span class="text-danger">*</span></label>
+                                            <div class="input-icon-wrapper">
+                                                <i class="la la-building"></i>
+                                                <select name="district_id" id="district" class="form-control form-select" required>
+                                                    <option value="">Select District</option>
+                                                    @foreach($districts as $district)
+                                                        <option value="{{ $district->id }}">{{ $district->district_name }}</option>
+                                                    @endforeach
+                                                </select>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4 mb-4">
+                                            <label class="form-label">Taluka <span class="text-danger">*</span></label>
+                                            <div class="input-icon-wrapper">
+                                                <i class="la la-city"></i>
+                                                <select name="taluka_id" id="taluka" class="form-control form-select" required>
+                                                    <option value="">Select Taluka</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4 mb-4">
+                                            <label class="form-label">Union Council (UC) <span class="text-danger">*</span></label>
+                                            <div class="input-icon-wrapper">
+                                                <i class="la la-map"></i>
+                                                <select name="uc_id" id="uc" class="form-control form-select" required>
+                                                    <option value="">Select UC</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Complaint Details -->
+                                <div class="form-section-card mx-2 mx-md-0">
+                                    <div class="form-section-title">
+                                        <i class="la la-exclamation-triangle"></i> Complaint Details
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-md-6 mb-4">
+                                            <label class="form-label">Complaint Category <span class="text-danger">*</span></label>
+                                            <div class="input-icon-wrapper">
+                                                <i class="la la-tags"></i>
+                                                <select name="complaint_type" id="complaint_type" class="form-control form-select" required>
+                                                    <option value="">Select Category</option>
+                                                    <option value="Garbage / Solid Waste">Garbage / Solid Waste</option>
+                                                    <option value="Water Supply Issue">Water Supply Issue</option>
+                                                    <option value="Street Lights Malfunction">Street Lights Malfunction</option>
+                                                    <option value="Drainage / Sewage Blockage">Drainage / Sewage Blockage</option>
+                                                    <option value="Road / Street Damage">Road / Street Damage</option>
+                                                    <option value="Encroachment">Encroachment</option>
+                                                    <option value="Dead Animals Removal">Dead Animals Removal</option>
+                                                    <option value="Property / Municipal Tax Issue">Property / Municipal Tax Issue</option>
+                                                    <option value="Sweeper Absence">Sweeper Absence</option>
+                                                    <option value="Illegal Construction">Illegal Construction</option>
+                                                    <option value="Other">Other</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6 mb-4" id="other_type_div" style="display: none;">
+                                            <label class="form-label">Specify Other Type <span class="text-danger">*</span></label>
+                                            <div class="input-icon-wrapper">
+                                                <i class="la la-pencil"></i>
+                                                <input type="text" name="other_complaint_type" id="other_complaint_type" class="form-control" placeholder="Enter specific complaint type">
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="col-md-12 mb-4">
+                                            <label class="form-label">Description of Complaint <span class="text-danger">*</span></label>
+                                            <div class="input-icon-wrapper">
+                                                <i class="la la-align-left" style="top: 25px; transform: none;"></i>
+                                                <textarea name="description" class="form-control" rows="5" required placeholder="Provide full details of the issue..." style="padding-left: 45px;"></textarea>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="col-md-12 mb-2">
+                                            <label class="form-label">Attachments (Proofs/Images)</label>
+                                            <div class="input-icon-wrapper border rounded-3 p-2 bg-light" style="border-color: #e0e5ec !important;">
+                                                <i class="la la-paperclip" style="left: 12px;"></i>
+                                                <input type="file" name="attachments[]" multiple class="form-control border-0 bg-transparent shadow-none" accept=".jpg,.jpeg,.png,.pdf,.doc,.docx" style="padding-left: 35px !important;" id="file-input">
+                                            </div>
+                                            <small class="text-muted d-block mt-2 ms-1"><i class="la la-info-circle text-primary"></i> Max size: 5MB per file. You can select multiple files. Supported Formats: JPG, PNG, PDF, DOCX</small>
+                                            <div id="file-preview-list" class="mt-3"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="text-center mt-3 mb-5">
+                                    <button type="submit" class="btn btn-primary btn-lg px-5 py-3 shadow-lg" style="font-size: 1.1rem; letter-spacing: 1px; border-radius: 50px;">
+                                        <i class="la la-paper-plane me-2"></i> Submit Complaint
+                                    </button>
                                 </div>
                             </form>
                         </div>
-                    </div>
-
-                    <div class="card dashboard-card">
-                        @if (session()->has('success'))
-                        <div class="alert alert-success">
-                            <strong>Success!</strong> {{ session('success') }}.
-                        </div>
-                        @endif
-
-
-                        <form id="bhcForm" method="POST" action="{{ route('bhc.complains.store') }}">
-                            @csrf
-                            <h5 class="card-title mb-3">Search Farmer by CNIC</h5>
-
-                            <div class="mb-3">
-                                <label for="cnicInput" class="form-label fw-bold">Enter CNIC</label>
-                                <input type="text" id="cnicInput" name="cnic" class="form-control" data-inputmask="'mask': '99999-9999999-9'" placeholder="XXXXX-XXXXXXX-X" onkeydown="if(event.key === 'Enter'){ searchFarmer(); }">
-                            </div>
-                            <div class="mb-2">
-                                <button class="btn btn-success w-100" type="button" onclick="searchFarmer()">Search</button>
-                            </div>
-
-                            <div id="farmerData" class="mt-5 mb-5" style="display: none;">
-                                <h5 class="mb-3">Farmer Information:</h5>
-
-                                <div id="farmerInfoList"></div>
-
-                                <div class="card mt-4">
-                                    <div class="card-body">
-
-                                        <div class="mb-3">
-                                            <div id="hiddenInputs"></div>
-                                            <label for="note" class="form-label fw-semibold">Note</label>
-                                            <select id="noteSelect" name="note" class="form-select mb-2">
-                                                <option value="">-- Select Note --</option>
-                                                <option value="Resolved">Resolved</option>
-                                                <option value="Incomplete documents">Incomplete documents</option>
-                                                <option value="Wrong CNIC">Wrong CNIC</option>
-                                                <option value="Verification pending">Verification pending</option>
-                                                <option value="Information mismatch">Information mismatch</option>
-                                                <option value="Other">Other</option>
-                                            </select>
-                                            <input type="text" id="noteInput" name="note" class="form-control"
-                                                placeholder="Enter custom note..." style="display:none;">
-                                        </div>
-
-                                        <div class="mb-3">
-                                            <label for="complain_status" class="form-label fw-semibold">Take Action</label>
-                                            <select name="complain_status" id="complain_status" class="form-select" required>
-                                                <option value="">Select Status</option>
-                                                <option value="pending">Pending</option>
-                                                <option value="resolved">Resolved</option>
-                                                <option value="unresolved">Unresolved</option>
-                                            </select>
-                                        </div>
-
-                                        <button type="submit" class="btn btn-success">Save</button>
-                                    </div>
-                                </div>
-                            </div>
-                        </form>
-
                     </div>
                 </div>
             </div>
         </div>
     </div>
-
-    @include('admin.include.powerd_by')
 </div>
+@include('include.footer_links')
 
-@include('admin.include.footer_links')
-<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
-<script src="https://cms.benazirharicard.gos.pk/assets/js/inputMask.js"></script>
-<script>
-    document.getElementById('noteSelect').addEventListener('change', function() {
-        let noteInput = document.getElementById('noteInput');
-        if (this.value === "Other") {
-            noteInput.style.display = "block";
-            noteInput.required = true;
-            noteInput.value = "";
-        } else if (this.value !== "") {
-            noteInput.style.display = "none";
-            noteInput.required = true;
-            noteInput.value = this.value;
-        } else {
-            noteInput.style.display = "none";
-            noteInput.required = false;
-            noteInput.value = "";
-        }
-    });
-
-    $.get('https://cms.benazirharicard.gos.pk/api/get-districts', function(response) {
-        let options = `<option value="">Select District</option>`;
-        response.districts.forEach(d => {
-            options += `<option value="${d.district}">${d.district}</option>`;
-        });
-        $('#districtSelect').html(options);
-    });
-</script>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.mask/1.14.16/jquery.mask.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script>
     $(document).ready(function() {
-        $(":input").inputmask(); // only once
-    });
-
-    document.getElementById("cnicInput").addEventListener("keydown", function(e) {
-        if (e.key === "Enter") {
-            e.preventDefault(); // prevent form submission
-            searchFarmer();
-        }
-    });
-
-    function searchFarmer() {
-        let cnic = document.getElementById("cnicInput").value.trim();
-        if (cnic === "") {
-            alert("Please enter a CNIC number");
-            return;
-        }
-
-        fetch(`https://cms.benazirharicard.gos.pk/api/farmer/${cnic}`)
-            .then(response => response.json())
-            .then(data => {
-                if (data.farmers && data.farmers.length > 0) {
-                    let hiddenInputsHTML = '';
-
-                    data.farmers.forEach((farmer, index) => {
-                        let fieldOfficer = "",
-                            agriOfficer = "",
-                            lro = "";
-
-                        if (Array.isArray(farmer.users)) {
-                            farmer.users.forEach(user => {
-                                if (user.usertype === "Field_Officer" && user.field_officer) {
-                                    fieldOfficer = `${user.name || ''} ${user.field_officer.contact_number ? '(' + user.field_officer.contact_number + ')' : ''}`;
-                                }
-
-                                if (user.usertype === "Agri_Officer" && user.agri_officer) {
-                                    agriOfficer = `${user.name || ''} ${user.agri_officer.contact_number ? '(' + user.agri_officer.contact_number + ')' : ''}`;
-                                }
-
-                                if (user.usertype === "Land_Revenue_Officer" && user.lrd_officer) {
-                                    lro = `${user.name || ''} ${user.lrd_officer.contact_number ? '(' + user.lrd_officer.contact_number + ')' : ''}`;
-                                }
-                            });
-                        }
-
-
-                        hiddenInputsHTML += `
-                        <input type="hidden" name="farmers[${index}][name]" value="${farmer.name || ''}">
-                        <input type="hidden" name="farmers[${index}][district]" value="${farmer.district || ''}">
-                        <input type="hidden" name="farmers[${index}][tappa]" value="${farmer.tappa || ''}">
-                        <input type="hidden" name="farmers[${index}][verify_status]" value="${farmer.verification_status || 'Pending at FA'}">
-                        <input type="hidden" name="farmers[${index}][reject_reason]" value="${farmer.declined_reason || ''}">
-                        <input type="hidden" name="farmers[${index}][field_officer]" value="${fieldOfficer}">
-                        <input type="hidden" name="farmers[${index}][agri_officer]" value="${agriOfficer}">
-                        <input type="hidden" name="farmers[${index}][lro]" value="${lro}">
-                    `;
-                    });
-
-                    document.getElementById("hiddenInputs").innerHTML = hiddenInputsHTML;
-
-                    let allFarmersHTML = "";
-
-                    data.farmers.forEach((farmer, index) => {
-                        // officers ka data
-                        let fieldOfficer = "N/A",
-                            agriOfficer = "N/A",
-                            lro = "N/A";
-
-                        if (Array.isArray(farmer.users)) {
-                            farmer.users.forEach(user => {
-                                if (user.usertype === "Field_Officer" && user.field_officer) {
-                                    fieldOfficer = `${user.name || ''} ${user.field_officer.contact_number ? '(' + user.field_officer.contact_number + ')' : ''}`;
-                                }
-
-                                if (user.usertype === "Agri_Officer" && user.agri_officer) {
-                                    agriOfficer = `${user.name || ''} ${user.agri_officer.contact_number ? '(' + user.agri_officer.contact_number + ')' : ''}`;
-                                }
-
-                                if (user.usertype === "Land_Revenue_Officer" && user.lrd_officer) {
-                                    lro = `${user.name || ''} ${user.lrd_officer.contact_number ? '(' + user.lrd_officer.contact_number + ')' : ''}`;
-                                }
-                            });
-                        }
-
-
-                        allFarmersHTML += `
-                    <div class="card mb-4 shadow-sm">
-                        <div class="card-header text-white fw-bold" style="background: #198754;">
-                            Form #${index + 1}
-                        </div>
-                        <div class="card-body p-0">
-                            <div class="table-responsive">
-                                <table class="table table-bordered table-striped mb-0">
-                                    <tbody>
-                                        <tr>
-                                            <th>Name</th><td>${farmer.name || ''}</td>
-                                            <th>Father Name</th><td>${farmer.father_name || ''}</td>
-                                            <th>Surname</th><td>${farmer.surname || ''}</td>
-                                        </tr>
-                                        <tr>
-                                            <th>CNIC</th><td>${farmer.cnic || ''}</td>
-                                            <th>Mobile</th><td>${farmer.mobile || ''}</td>
-                                            <th>District</th><td>${farmer.district || ''}</td>
-                                        </tr>
-                                        <tr>
-                                            <th>Tehsil</th><td>${farmer.tehsil || ''}</td>
-                                            <th>UC</th><td>${farmer.uc || ''}</td>
-                                            <th>Tappa</th><td>${farmer.tappa || ''}</td>
-                                        </tr>
-                                        <tr>
-                                            <th>Dah</th><td>${farmer.dah || ''}</td>
-                                            <th>Village</th><td>${farmer.village || ''}</td>
-                                            <th>Survey No</th><td>${farmer.survey_no || ''}</td>
-                                        </tr>
-                                        <tr>
-                                            <th>Verify Status</th>
-                                            <td colspan="5">${farmer.verification_status ? formatStatus(farmer.verification_status) : '<span class="badge bg-warning text-dark">Pending at FA</span>'}</td>
-                                        </tr>
-                                        <tr>
-                                            <th>Reject Reason</th>
-                                            <td colspan="5">${farmer.declined_reason || ''}</td>
-                                        </tr>
-                                        <tr>
-                                            <th>Field Assistant (FA)</th><td>${fieldOfficer}</td>
-                                            <th>Agri Officer (AO)</th><td>${agriOfficer}</td>
-                                            <th>Land Revenue Department (LRD)</th><td>${lro}</td>
-                                        </tr>
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-                    </div>`;
-                    });
-
-                    document.getElementById("farmerInfoList").innerHTML = allFarmersHTML;
-                    document.getElementById("farmerData").style.display = "block";
-                } else {
-                    alert("No farmer data found for this CNIC.");
-                }
-            })
-            .catch(error => {
-                console.error("Error fetching farmer data:", error);
-                alert("Error fetching farmer data. Please try again.");
+        @if(session('success'))
+            Swal.fire({
+                title: 'Success!',
+                text: 'Your complaint has been successfully submitted. Thanks for your patience.',
+                icon: 'success',
+                confirmButtonColor: '#044b25',
+                confirmButtonText: 'OK'
             });
-    }
+        @endif
 
-    function formatStatus(status) {
-        if (!status) return '<span class="badge bg-warning text-dark">Pending at FA</span>';
+        // Multiple file upload logic with append
+        let selectedFiles = new DataTransfer();
 
-        // Format the status string nicely
-        let formatted = status.replace(/_/g, ' ')
-            .replace(/\b\w/g, char => char.toUpperCase());
+        $('#file-input').change(function() {
+            var files = $(this)[0].files;
+            for (let i = 0; i < files.length; i++) {
+                selectedFiles.items.add(files[i]);
+            }
+            $(this)[0].files = selectedFiles.files;
+            renderFilePreview();
+        });
 
-        // Badge color logic
-        let badgeClass = 'bg-secondary'; // default gray
-
-        if (status.toLowerCase().includes('verified')) {
-            badgeClass = 'bg-success'; // green
-        } else if (status.toLowerCase().includes('rejected')) {
-            badgeClass = 'bg-danger'; // red
-        } else if (status.toLowerCase().includes('pending')) {
-            badgeClass = 'bg-warning text-dark'; // yellow
+        function renderFilePreview() {
+            var list = $('#file-preview-list');
+            list.empty();
+            if (selectedFiles.files.length > 0) {
+                var html = '<h6 class="text-primary mb-2">Selected Files ('+selectedFiles.files.length+'):</h6><div class="d-flex flex-wrap gap-2">';
+                for (var i = 0; i < selectedFiles.files.length; i++) {
+                    let fileName = selectedFiles.files[i].name;
+                    html += '<span class="badge bg-light text-dark border p-2 d-flex align-items-center"><i class="la la-file me-2 text-primary fs-5"></i> <span class="me-3">' + fileName + '</span> <i class="la la-times text-danger remove-file fs-5" style="cursor:pointer;" data-index="'+i+'" title="Remove"></i></span>';
+                }
+                html += '</div>';
+                list.html(html);
+            }
         }
 
-        return `<span class="badge ${badgeClass}">${formatted}</span>`;
-    }
+        $(document).on('click', '.remove-file', function() {
+            let index = $(this).data('index');
+            let newDT = new DataTransfer();
+            for (let i = 0; i < selectedFiles.files.length; i++) {
+                if (i !== index) {
+                    newDT.items.add(selectedFiles.files[i]);
+                }
+            }
+            selectedFiles = newDT;
+            $('#file-input')[0].files = selectedFiles.files;
+            renderFilePreview();
+        });
+        $('#cnic').mask('00000-0000000-0', {placeholder: "_____-_______-_"});
+        $('#phone').mask('00000000000'); // 11 digits
+
+        // Optional: Ensure phone starts with 03
+        $('#phone').on('input', function() {
+            let val = $(this).val();
+            if(val.length >= 2 && !val.startsWith('03')) {
+                $(this).val('03');
+            }
+        });
+        // Handle cascading location dropdowns
+        $('#district').change(function() {
+            var districtID = $(this).val();
+            $('#taluka').html('<option value="">Loading...</option>');
+            $('#uc').html('<option value="">Select UC</option>');
+            
+            if (districtID) {
+                $.ajax({
+                    url: '/get-talukas-by-district/' + districtID,
+                    type: "GET",
+                    dataType: "json",
+                    success:function(data) {
+                        $('#taluka').empty();
+                        $('#taluka').append('<option value="">Select Taluka</option>');
+                        $.each(data, function(key, value) {
+                            $('#taluka').append('<option value="'+ value.id +'">'+ value.tehsil_name +'</option>');
+                        });
+                    }
+                });
+            } else {
+                $('#taluka').html('<option value="">Select Taluka</option>');
+            }
+        });
+
+        $('#taluka').change(function() {
+            var talukaID = $(this).val();
+            $('#uc').html('<option value="">Loading...</option>');
+            
+            if (talukaID) {
+                $.ajax({
+                    url: '/get-ucs-by-taluka/' + talukaID,
+                    type: "GET",
+                    dataType: "json",
+                    success:function(data) {
+                        $('#uc').empty();
+                        $('#uc').append('<option value="">Select UC</option>');
+                        $.each(data, function(key, value) {
+                            $('#uc').append('<option value="'+ value.id +'">'+ value.uc_name +'</option>');
+                        });
+                    }
+                });
+            } else {
+                $('#uc').html('<option value="">Select UC</option>');
+            }
+        });
+
+        // Handle "Other" complaint type toggle
+        $('#complaint_type').change(function() {
+            if ($(this).val() === 'Other') {
+                $('#other_type_div').slideDown();
+                $('#other_complaint_type').attr('required', true);
+            } else {
+                $('#other_type_div').slideUp();
+                $('#other_complaint_type').attr('required', false);
+                $('#other_complaint_type').val('');
+            }
+        });
+    });
 </script>

@@ -1,4 +1,4 @@
-@include('admin.include.main_header')
+@include('include.main_header')
 <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.13.7/css/jquery.dataTables.min.css">
 <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/buttons/2.4.2/css/buttons.dataTables.min.css">
 <style>
@@ -33,9 +33,9 @@
 </style>
 
 <div id="main-wrapper">
-    @include('admin.include.header')
-    @include('admin.include.navbar')
-    @include('admin.include.sidebar')
+    @include('include.header')
+    @include('include.navbar')
+    @include('include.sidebar')
     <div class="content-body">
         <div class="container-fluid">
             <div class="row">
@@ -51,7 +51,7 @@
                         <div class="card-body">
                             <div class="table-responsive">
                                 @if($bhcComplaints->count())
-                                <h4 class="text-success mt-4">BHC Complaints</h4>
+                                <h4 class="text-success mt-4">Complaints</h4>
                                 <table class="table table-bordered">
                                     <thead>
                                         <tr>
@@ -133,7 +133,7 @@
         </div>
     </div>
 </div>
-@include('admin.include.footer_links')
+@include('include.footer_links')
 <script src="https://code.jquery.com/jquery-3.7.0.js"></script>
 <script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
 <script src="https://cdn.datatables.net/buttons/2.4.2/js/dataTables.buttons.min.js"></script>

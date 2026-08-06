@@ -1,8 +1,8 @@
-	@include('admin.include.main_header')
+	@include('include.main_header')
 	<div id="main-wrapper">
-		@include('admin.include.header')
-		@include('admin.include.navbar')
-		@include('admin.include.sidebar')
+		@include('include.header')
+		@include('include.navbar')
+		@include('include.sidebar')
 		<!-- Bootstrap CSS -->
 		<div class="modal fade" id="testModal" tabindex="-1" aria-labelledby="testModalLabel" aria-hidden="true">
 			<div class="modal-dialog modal-lg">
@@ -209,9 +209,9 @@
 				</div>
 			</div>
 		</div>
-		@include('admin.include.powerd_by')
+		@include('include.powerd_by')
 	</div>
-	@include('admin.include.footer_links')
+	@include('include.footer_links')
 	<!-- Bootstrap Bundle JS (includes Popper) -->
 	<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
